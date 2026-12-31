@@ -3,10 +3,10 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Login - CAREVO</title>
+<title>Login - MediConnect</title>
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.css">
 <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet">
-<script src="js/carevo-api.js"></script>
+<script src="js/mediconnect-api.js?v=20261219-live"></script>
 <style>
 :root {
     --primary-gradient: linear-gradient(135deg, #06b6d4 0%, #10b981 100%);
@@ -180,7 +180,7 @@ body {
     }
 }
 
-/* ===== CAREVO TOPNAV ===== */
+/* ===== MEDICONNECT TOPNAV ===== */
 #topnav {
     width: 1390px;
     height: 90px;
@@ -639,6 +639,7 @@ body {
     }
 }
 </style>
+<link rel="stylesheet" href="mediconnect-theme.css">
 </head>
 <body>
 
@@ -659,17 +660,17 @@ body {
     <div class="bubble"></div>
 </div>
 
-<!-- CAREVO TOPNAV -->
+<!-- MEDICONNECT TOPNAV -->
 <div id="topnav">
-    <h1 class="logo">CARE<span>VO</span></h1>
+    <h1 class="logo">Medi<span>Connect</span></h1>
     <ul class="navlinks">
-        <li><a href="carevo.html#topSection">About Us</a></li>
-        <li><a href="carevo.html#connectSection">Individuals</a></li>
-        <li><a href="carevo.html#doctorsSection">Clinicians</a></li>
-        <li><a href="carevo.html#contactsection">Contact Us</a></li>
+        <li><a href="mediconnect.html#topSection">About Us</a></li>
+        <li><a href="mediconnect.html#connectSection">Individuals</a></li>
+        <li><a href="mediconnect.html#doctorsSection">Clinicians</a></li>
+        <li><a href="mediconnect.html#contactsection">Contact Us</a></li>
     </ul>
     <div class="navbtns">
-        <a href="carevo.html" class="btn-signin"><i class="bi bi-arrow-left"></i> Back to Home</a>
+        <a href="mediconnect.html" class="btn-signin"><i class="bi bi-arrow-left"></i> Back to Home</a>
     </div>
 </div>
 
@@ -681,7 +682,7 @@ body {
             <div class="image-content">
                 <img src="https://plus.unsplash.com/premium_photo-1661456347952-f2bb5a1826ba?q=80&w=400&auto=format&fit=crop" alt="Doctor consultation">
                 <h2>Welcome Back!</h2>
-                <p>Sign in to book doctors, manage appointments and access your health records on CAREVO.</p>
+                <p>Sign in to book doctors, manage appointments and access your health records on MediConnect.</p>
                 <a href="register.html" class="switch-link">New user? Create Account →</a>
             </div>
         </div>
@@ -819,7 +820,7 @@ document.getElementById('loginForm').addEventListener('submit', function(e) {
         btn.disabled = true;
         btn.innerHTML = '<span class="loading"></span>';
         
-        carevoLogin(fields.email.value.trim(), fields.password.value.trim(), btn, status);
+        mediconnectLogin(fields.email.value.trim(), fields.password.value.trim(), btn, status);
     }
 });
 

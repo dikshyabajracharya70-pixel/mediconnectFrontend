@@ -3,9 +3,10 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>CAREVO — Admin Dashboard</title>
+<title>MediConnect — Admin Dashboard</title>
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.css">
 <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+<script src="js/mediconnect-api.js?v=20261222-medication-permissions"></script>
 <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
 <style>
 :root{
@@ -125,7 +126,10 @@ section.page{display:none;}section.page.active{display:block;}
 .sp-pending{background:rgba(249,115,22,.1);color:var(--amber);}
 .sp-confirmed{background:rgba(5,150,105,.1);color:var(--mint);}
 .sp-completed{background:rgba(14,165,233,.1);color:var(--sky);}
+.sp-active{background:rgba(5,150,105,.1);color:var(--mint);}
+.sp-discontinued{background:rgba(220,38,38,.1);color:var(--danger);}
 .sp-cancelled{background:rgba(220,38,38,.1);color:var(--danger);}
+.sp-rejected{background:rgba(220,38,38,.1);color:var(--danger);}
 .sp-approved{background:rgba(5,150,105,.1);color:var(--mint);}
 .sp-pending-approval{background:rgba(245,158,11,.1);color:var(--warn);}
 .sp-male{background:rgba(14,165,233,.1);color:var(--sky);}
@@ -235,6 +239,7 @@ textarea.form-control{resize:vertical;min-height:80px;}
 @media(max-width:900px){:root{--sw:64px;}.logo-text,.admin-badge,.nav-label,.sb-nav li span,.sb-footer li span{display:none;}.logo{justify-content:center;}.sb-nav,.sb-footer{padding:3px 7px;}.sb-nav li{justify-content:center;padding:10px;}.sb-nav li .nb{position:absolute;top:4px;right:4px;padding:1px 5px;}}
 @media(max-width:600px){:root{--sw:0px;}.sidebar{display:none;}.main{margin-left:0;width:100%;}.stats-grid{grid-template-columns:1fr 1fr;}.content{padding:14px 14px 60px;}.top-bar{padding:0 14px;height:58px;}.form-grid,.info-grid{grid-template-columns:1fr;}.form-group.full,.info-item.full{grid-column:span 1;}.bd-strip{grid-template-columns:1fr 1fr;}}
 </style>
+<link rel="stylesheet" href="mediconnect-theme.css">
 </head>
 <body>
 <div class="dash">
@@ -242,7 +247,7 @@ textarea.form-control{resize:vertical;min-height:80px;}
 <aside class="sidebar">
   <div class="logo">
     <div class="logo-icon"><i class="bi bi-heart-pulse-fill"></i></div>
-    <div class="logo-text"><h3>CARE<span>VO</span></h3><small>Admin Portal</small></div>
+    <div class="logo-text"><h3>Medi<span>Connect</span></h3><small>Admin Portal</small></div>
   </div>
   <div class="sb-sep"></div>
   <div class="admin-badge">
@@ -255,6 +260,7 @@ textarea.form-control{resize:vertical;min-height:80px;}
     <li class="active" data-page="overview"><i class="bi bi-grid-fill"></i><span>Overview</span></li>
     <li data-page="patients"><i class="bi bi-people-fill"></i><span>Patients</span></li>
     <li data-page="doctors"><i class="bi bi-person-badge-fill"></i><span>Doctors</span><span class="nb" id="pendBadge" style="display:none">0</span></li>
+    <li data-page="schedules"><i class="bi bi-calendar2-week-fill"></i><span>Doctor Schedules</span></li>
     <li data-page="appointments"><i class="bi bi-calendar-check-fill"></i><span>Appointments</span></li>
     <li data-page="reports"><i class="bi bi-bar-chart-fill"></i><span>Reports</span></li>
   </ul>
@@ -295,8 +301,8 @@ textarea.form-control{resize:vertical;min-height:80px;}
         </div>
         <div class="stat-card">
           <div class="stat-ico" style="background:rgba(5,150,105,.1);color:var(--mint);"><i class="bi bi-person-badge-fill"></i></div>
-          <p>Approved Doctors</p><h3 id="st-doctors" style="color:var(--mint);">—</h3>
-          <span class="pill up"><i class="bi bi-patch-check"></i>Active</span>
+          <p>Registered Doctors</p><h3 id="st-doctors" style="color:var(--mint);">—</h3>
+          <span class="pill up"><i class="bi bi-patch-check"></i>All accounts</span>
         </div>
         <div class="stat-card">
           <div class="stat-ico" style="background:rgba(124,58,237,.1);color:var(--violet);"><i class="bi bi-calendar-check-fill"></i></div>
@@ -305,7 +311,7 @@ textarea.form-control{resize:vertical;min-height:80px;}
         </div>
         <div class="stat-card">
           <div class="stat-ico" style="background:rgba(245,158,11,.1);color:var(--warn);"><i class="bi bi-hourglass-split"></i></div>
-          <p>Pending Approvals</p><h3 id="st-pending" style="color:var(--warn);">—</h3>
+          <p>Pending Appointments</p><h3 id="st-pending" style="color:var(--warn);">—</h3>
           <span class="pill orange"><i class="bi bi-clock"></i>Need review</span>
         </div>
         <div class="stat-card rev-card">
@@ -319,7 +325,8 @@ textarea.form-control{resize:vertical;min-height:80px;}
         <div style="padding:16px;">
           <div class="bd-strip">
             <div class="bd-box"><h3 id="bd-pending" style="color:var(--amber);">0</h3><small>Pending</small></div>
-            <div class="bd-box"><h3 id="bd-confirmed" style="color:var(--mint);">0</h3><small>Confirmed</small></div>
+            <div class="bd-box"><h3 id="bd-confirmed" style="color:var(--mint);">0</h3><small>Approved</small></div>
+            <div class="bd-box"><h3 id="bd-rejected" style="color:var(--danger);">0</h3><small>Rejected</small></div>
             <div class="bd-box"><h3 id="bd-completed" style="color:var(--sky);">0</h3><small>Completed</small></div>
             <div class="bd-box"><h3 id="bd-cancelled" style="color:var(--danger);">0</h3><small>Cancelled</small></div>
           </div>
@@ -402,6 +409,86 @@ textarea.form-control{resize:vertical;min-height:80px;}
       </div>
     </section>
 
+    <!-- DOCTOR SCHEDULES -->
+    <section class="page" id="pg-schedules">
+      <div class="sec-head">
+        <h2><i class="bi bi-calendar2-week-fill"></i>Doctor Schedule Management</h2>
+        <span style="font-size:12px;color:var(--tx3);">Weekly capacity, date overrides, leave and booked sessions</span>
+      </div>
+      <div class="bd-strip" style="margin-bottom:14px;">
+        <div class="bd-box"><h3 id="today-sessions" style="color:var(--brand);">—</h3><small>Today's available sessions</small></div>
+        <div class="bd-box"><h3 id="today-full-doctors" style="color:var(--danger);">—</h3><small>Fully booked doctors today</small></div>
+      </div>
+      <div class="card" style="margin-bottom:14px;">
+        <div class="card-head"><h3><i class="bi bi-funnel-fill"></i>Find a Doctor</h3>
+          <div class="filter-bar">
+            <div class="search-wrap"><i class="bi bi-search"></i><input class="search-input" id="schedule-q" placeholder="Search doctor…" oninput="renderScheduleDoctors()"></div>
+            <select class="select-input" id="schedule-spec" onchange="renderScheduleDoctors()"><option value="">All Specializations</option></select>
+            <select class="select-input" id="schedule-filter" onchange="renderScheduleDoctors()">
+              <option value="">All Availability</option><option value="configured">Schedule configured</option>
+              <option value="unconfigured">Not configured</option><option value="approved">Approved</option>
+              <option value="unapproved">Not approved</option>
+            </select>
+          </div>
+        </div>
+        <div style="overflow-x:auto;"><table class="data-table">
+          <thead><tr><th>Doctor</th><th>Specialization</th><th>Schedule</th><th>Approval</th><th>Action</th></tr></thead>
+          <tbody id="schedule-doctor-body"></tbody>
+        </table></div>
+      </div>
+      <div class="card" style="margin-bottom:14px;">
+        <div class="card-head">
+          <h3><i class="bi bi-calendar-week"></i><span id="schedule-title">Select a doctor to view or edit their schedule</span></h3>
+          <div class="filter-bar">
+            <select class="select-input" id="schedule-doctor-select" onchange="loadDoctorSchedule()"><option value="">Select doctor</option></select>
+            <input type="date" class="date-input" id="schedule-date" onchange="loadDoctorSchedule()">
+          </div>
+        </div>
+        <div class="bd-strip" style="padding:12px 16px;margin:0;">
+          <div class="bd-box"><h3 id="schedule-hours" style="font-size:15px;">—</h3><small>Working hours / break</small></div>
+          <div class="bd-box"><h3 id="schedule-duration">—</h3><small>Minutes per appointment</small></div>
+          <div class="bd-box"><h3 id="schedule-capacity">—</h3><small>Daily capacity</small></div>
+          <div class="bd-box"><h3 id="schedule-booked">—</h3><small>Booked / remaining today</small></div>
+        </div>
+        <div style="padding:16px;overflow-x:auto;">
+          <h4 style="margin-bottom:10px;">Weekly working schedule</h4>
+          <table class="data-table" style="min-width:1100px;">
+            <thead><tr><th>Day</th><th>Available</th><th>Start</th><th>End</th><th>Break start</th><th>Break end</th><th>Duration</th><th>Max/day</th><th>Max/slot</th></tr></thead>
+            <tbody id="schedule-week-body"><tr><td colspan="9">Select a doctor.</td></tr></tbody>
+          </table>
+          <button class="btn btn-primary" style="margin-top:14px;" onclick="saveWeeklySchedule()"><i class="bi bi-check-lg"></i>Save Weekly Schedule</button>
+        </div>
+      </div>
+      <div class="card" style="margin-bottom:14px;">
+        <div class="card-head"><h3><i class="bi bi-calendar2-plus"></i>Date-specific availability or leave</h3></div>
+        <div style="padding:16px;">
+          <div class="form-grid">
+            <div class="form-group"><label>Date</label><input class="form-control" type="date" id="override-date"></div>
+            <div class="form-group"><label>Availability</label><select class="form-control" id="override-available" onchange="toggleOverrideFields()"><option value="1">Available with custom hours</option><option value="0">Unavailable / Leave</option></select></div>
+            <div class="form-group override-field"><label>Start time</label><input class="form-control" type="time" id="override-start"></div>
+            <div class="form-group override-field"><label>End time</label><input class="form-control" type="time" id="override-end"></div>
+            <div class="form-group override-field"><label>Break start (optional)</label><input class="form-control" type="time" id="override-break-start"></div>
+            <div class="form-group override-field"><label>Break end (optional)</label><input class="form-control" type="time" id="override-break-end"></div>
+            <div class="form-group override-field"><label>Duration</label><select class="form-control" id="override-duration"><option>15</option><option>20</option><option>30</option><option>60</option></select></div>
+            <div class="form-group override-field"><label>Max appointments per day</label><input class="form-control" type="number" min="1" max="1000" id="override-max-day" value="20"></div>
+            <div class="form-group override-field"><label>Max patients per slot</label><input class="form-control" type="number" min="1" max="100" id="override-max-slot" value="1"></div>
+            <div class="form-group"><label>Reason / note</label><input class="form-control" id="override-reason" maxlength="255" placeholder="Leave, holiday, extra clinic hours…"></div>
+          </div>
+          <div style="display:flex;gap:8px;margin-top:14px;flex-wrap:wrap;">
+            <button class="btn btn-primary" onclick="saveDateOverride()"><i class="bi bi-check-lg"></i>Save Date Override</button>
+            <button class="btn btn-secondary" onclick="clearDateOverride()"><i class="bi bi-arrow-counterclockwise"></i>Use Weekly Schedule</button>
+          </div>
+        </div>
+      </div>
+      <div class="card">
+        <div class="card-head"><h3><i class="bi bi-clock-history"></i>Sessions for selected date <span id="schedule-slot-count" style="font-size:12px;color:var(--tx3);"></span></h3></div>
+        <div style="overflow-x:auto;"><table class="data-table">
+          <thead><tr><th>Time</th><th>Booked</th><th>Capacity</th><th>Remaining</th><th>Status</th></tr></thead>
+          <tbody id="schedule-slot-body"><tr><td colspan="5">Select a doctor and date.</td></tr></tbody>
+        </table></div>
+      </div>
+    </section>
+
     <!-- APPOINTMENTS -->
     <section class="page" id="pg-appointments">
       <div class="sec-head">
@@ -413,7 +500,7 @@ textarea.form-control{resize:vertical;min-height:80px;}
           <div class="filter-bar">
             <div class="search-wrap"><i class="bi bi-search"></i><input class="search-input" id="appt-q" placeholder="Patient, doctor, reason…" oninput="renderAppt()"></div>
             <select class="select-input" id="appt-st" onchange="renderAppt()">
-              <option value="">All Statuses</option><option value="pending">Pending</option><option value="confirmed">Confirmed</option><option value="completed">Completed</option><option value="cancelled">Cancelled</option>
+              <option value="">All Statuses</option><option value="pending">Pending</option><option value="confirmed">Approved</option><option value="rejected">Rejected</option><option value="completed">Completed</option><option value="cancelled">Cancelled</option>
             </select>
             <input type="date" class="date-input" id="appt-from" onchange="renderAppt()">
             <input type="date" class="date-input" id="appt-to" onchange="renderAppt()">
@@ -519,8 +606,9 @@ textarea.form-control{resize:vertical;min-height:80px;}
 </div>
 
 <script>
-const BASE='http://localhost/carevoBackend/api';
+const BASE=window.MEDICONNECT_API_BASE;
 let PATIENTS=[],DOCTORS=[],APPTS=[],REP=[];
+let ACTIVE_SCHEDULE_DOCTOR=0;
 let lineC=null,pieC=null;
 let PAT_PG=1,DOC_PG=1,APPT_PG=1;
 const PER=12;
@@ -542,8 +630,10 @@ function av(name,idx,sz=34){
 const fmtFee=v=>v?'Rs. '+parseFloat(v).toLocaleString():'—';
 function sPill(st){
   st=(st||'pending').toLowerCase();
-  return `<span class="sp sp-${st}">${st[0].toUpperCase()+st.slice(1)}</span>`;
+  const label=st==='confirmed'?'Approved':st[0].toUpperCase()+st.slice(1);
+  return `<span class="sp sp-${st}">${label}</span>`;
 }
+const escHTML=value=>String(value??'').replace(/[&<>"']/g,ch=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[ch]));
 function confirm2(msg,cb){
   el('m-cfm-txt').textContent=msg;
   el('m-cfm-ok').onclick=()=>{closeModal('m-cfm');cb();};
@@ -568,6 +658,7 @@ const META={
   overview:{icon:'bi-grid-fill',title:'Overview',sub:'System dashboard'},
   patients:{icon:'bi-people-fill',title:'Patients',sub:'Patient management'},
   doctors:{icon:'bi-person-badge-fill',title:'Doctors',sub:'Approvals & management'},
+  schedules:{icon:'bi-calendar2-week-fill',title:'Doctor Schedules',sub:'Working hours and appointment capacity'},
   appointments:{icon:'bi-calendar-check-fill',title:'Appointments',sub:'Full appointment records'},
   reports:{icon:'bi-bar-chart-fill',title:'Reports',sub:'Analytics & exports'},
 };
@@ -580,8 +671,186 @@ function navTo(pg){
   txt('topTitle',m.title);txt('topSub',m.sub);
   window.scrollTo(0,0);
   if(pg==='reports')setRep('month',document.querySelector('#pg-reports .filter-btn'));
+  if(pg==='schedules')renderScheduleDoctors();
 }
 document.querySelectorAll('.sb-nav li[data-page]').forEach(li=>li.addEventListener('click',()=>navTo(li.dataset.page)));
+
+const WEEKDAY_NAMES=['Sunday','Monday','Tuesday','Wednesday','Thursday','Friday','Saturday'];
+function localDateString(date){
+  return date.getFullYear()+'-'+String(date.getMonth()+1).padStart(2,'0')+'-'+String(date.getDate()).padStart(2,'0');
+}
+function setScheduleDoctorOptions(){
+  const select=el('schedule-doctor-select');
+  if(!select)return;
+  const selected=String(ACTIVE_SCHEDULE_DOCTOR||select.value||'');
+  select.innerHTML='<option value="">Select doctor</option>'+DOCTORS.map(d=>
+    `<option value="${d.id||d.user_id}">${escHTML(d.name)} — ${escHTML(d.specialization||'Unspecified')}</option>`).join('');
+  if(selected&&DOCTORS.some(d=>String(d.id||d.user_id)===selected))select.value=selected;
+  const specs=[...new Set(DOCTORS.map(d=>d.specialization).filter(Boolean))].sort();
+  const specSelect=el('schedule-spec');
+  if(specSelect){
+    const current=specSelect.value;
+    specSelect.innerHTML='<option value="">All Specializations</option>'+specs.map(s=>`<option value="${escHTML(s)}">${escHTML(s)}</option>`).join('');
+    specSelect.value=current;
+  }
+}
+function renderScheduleDoctors(){
+  setScheduleDoctorOptions();
+  const q=(el('schedule-q')?.value||'').trim().toLowerCase();
+  const spec=el('schedule-spec')?.value||'';
+  const filter=el('schedule-filter')?.value||'';
+  const list=DOCTORS.filter(d=>{
+    const approved=d.is_approved==1, configured=Number(d.available_weekdays||0)>0;
+    return (!q||(d.name||'').toLowerCase().includes(q))
+      &&(!spec||d.specialization===spec)
+      &&(!filter||(filter==='approved'?approved:filter==='unapproved'?!approved:filter==='configured'?configured:!configured));
+  });
+  const body=el('schedule-doctor-body');
+  if(!body)return;
+  body.innerHTML=list.length?list.map(d=>{
+    const id=d.id||d.user_id, configured=Number(d.available_weekdays||0)>0;
+    return `<tr><td><strong>${escHTML(d.name||'—')}</strong></td>
+      <td>${escHTML(d.specialization||'—')}</td>
+      <td>${configured?'<span class="sp sp-approved">Configured</span>':'<span class="sp sp-pending">Not configured</span>'} <small>${Number(d.available_weekdays||0)} days</small></td>
+      <td>${Number(d.is_approved)===1?sPill('approved'):'<span class="sp sp-pending">Pending</span>'}</td>
+      <td><button class="btn btn-secondary btn-sm" onclick="selectScheduleDoctor(${Number(id)})">View schedule</button></td></tr>`;
+  }).join(''):'<tr><td colspan="5" style="text-align:center;padding:24px;color:var(--tx3);">No doctors match these filters.</td></tr>';
+}
+function selectScheduleDoctor(id){
+  ACTIVE_SCHEDULE_DOCTOR=Number(id);
+  setScheduleDoctorOptions();
+  el('schedule-doctor-select').value=String(id);
+  loadDoctorSchedule();
+}
+function renderWeeklySchedule(rows){
+  const map={};
+  (rows||[]).forEach(row=>map[Number(row.weekday)]=row);
+  el('schedule-week-body').innerHTML=WEEKDAY_NAMES.map((day,index)=>{
+    const row=map[index]||{};
+    const duration=Number(row.slot_duration_minutes||20);
+    return `<tr data-weekday="${index}">
+      <td><strong>${day}</strong></td>
+      <td><input type="checkbox" class="week-available" ${Number(row.is_available)===1?'checked':''} aria-label="${day} available"></td>
+      <td><input type="time" class="week-start" value="${escHTML((row.start_time||'').toString().slice(0,5))}"></td>
+      <td><input type="time" class="week-end" value="${escHTML((row.end_time||'').toString().slice(0,5))}"></td>
+      <td><input type="time" class="week-break-start" value="${escHTML((row.break_start||'').toString().slice(0,5))}"></td>
+      <td><input type="time" class="week-break-end" value="${escHTML((row.break_end||'').toString().slice(0,5))}"></td>
+      <td><select class="week-duration">${[15,20,30,60].map(n=>`<option value="${n}" ${duration===n?'selected':''}>${n} min</option>`).join('')}</select></td>
+      <td><input type="number" class="week-max-day" min="1" max="1000" value="${Number(row.max_per_day||20)}"></td>
+      <td><input type="number" class="week-max-slot" min="1" max="100" value="${Number(row.max_per_slot||1)}"></td>
+    </tr>`;
+  }).join('');
+}
+function renderScheduleSlots(data){
+  const cfg=data.schedule;
+  const slots=data.slots||[];
+  el('schedule-slot-count').textContent=slots.length?'('+slots.length+' sessions)':'';
+  if(!cfg||!Number(cfg.is_available)){
+    el('schedule-hours').textContent=cfg?.reason||'Unavailable';
+    el('schedule-duration').textContent='—';el('schedule-capacity').textContent='0';
+    el('schedule-booked').textContent=`${data.booked_day||0} / 0`;
+    el('schedule-slot-body').innerHTML='<tr><td colspan="5">Doctor is unavailable on this date.</td></tr>';
+    return;
+  }
+  const time=(value)=>String(value||'').slice(0,5);
+  el('schedule-hours').textContent=`${time(cfg.start_time)}–${time(cfg.end_time)}${cfg.break_start?` · Break ${time(cfg.break_start)}–${time(cfg.break_end)}`:''}`;
+  el('schedule-duration').textContent=cfg.slot_duration_minutes;
+  el('schedule-capacity').textContent=cfg.max_per_day;
+  el('schedule-booked').textContent=`${data.booked_day} / ${data.remaining_day}`;
+  el('schedule-slot-body').innerHTML=slots.length?slots.map(slot=>{
+    const full=!slot.available;
+    return `<tr><td>${slot.time}–${slot.end_time}</td><td>${slot.booked}</td><td>${slot.capacity}</td><td>${slot.remaining}</td>
+      <td>${full?'<span class="sp sp-rejected">Fully Booked</span>':'<span class="sp sp-approved">Available</span>'}</td></tr>`;
+  }).join(''):'<tr><td colspan="5">No valid sessions fit within this schedule.</td></tr>';
+}
+async function loadDoctorSchedule(){
+  const doctorId=Number(el('schedule-doctor-select')?.value||ACTIVE_SCHEDULE_DOCTOR);
+  if(!doctorId)return;
+  ACTIVE_SCHEDULE_DOCTOR=doctorId;
+  const date=el('schedule-date').value||localDateString(new Date());
+  el('schedule-date').value=date;
+  try{
+    const response=await mediconnectFetch(`${BASE}/slots/schedule.php?doctor_id=${doctorId}&date=${encodeURIComponent(date)}`);
+    const result=await response.json();
+    if(result.status!=='success')throw new Error(result.message||'Unable to load schedule.');
+    const data=result.data;
+    el('schedule-title').textContent=`${data.doctor.name} — ${data.doctor.specialization||'Specialization not set'}`;
+    renderWeeklySchedule(data.weekly);
+    renderScheduleSlots(data);
+    const override=Array.isArray(data.overrides)?data.overrides.find(x=>x.override_date===date):null;
+    el('override-date').value=date;
+    if(override){
+      el('override-available').value=String(override.is_available);
+      ['start','end'].forEach(field=>el('override-'+field).value=(override[field+'_time']||'').toString().slice(0,5));
+      el('override-break-start').value=(override.break_start||'').toString().slice(0,5);
+      el('override-break-end').value=(override.break_end||'').toString().slice(0,5);
+      el('override-duration').value=override.slot_duration_minutes||20;
+      el('override-max-day').value=override.max_per_day||20;
+      el('override-max-slot').value=override.max_per_slot||1;
+      el('override-reason').value=override.reason||'';
+    }else{
+      el('override-available').value='1';el('override-start').value='';el('override-end').value='';
+      el('override-break-start').value='';el('override-break-end').value='';el('override-reason').value='';
+    }
+    toggleOverrideFields();
+  }catch(error){toast(error.message||'Unable to load doctor schedule.','err');}
+}
+function readOverride(){
+  return {
+    date:el('override-date').value,is_available:el('override-available').value==='1',
+    start_time:el('override-start').value,end_time:el('override-end').value,
+    break_start:el('override-break-start').value,break_end:el('override-break-end').value,
+    slot_duration_minutes:Number(el('override-duration').value),
+    max_per_day:Number(el('override-max-day').value),max_per_slot:Number(el('override-max-slot').value),
+    reason:el('override-reason').value.trim()
+  };
+}
+function toggleOverrideFields(){
+  const enabled=el('override-available').value==='1';
+  document.querySelectorAll('.override-field').forEach(field=>field.style.display=enabled?'':'none');
+}
+async function postSchedule(body){
+  if(!ACTIVE_SCHEDULE_DOCTOR){toast('Select a doctor first.','warn');return false;}
+  try{
+    const response=await mediconnectFetch(`${BASE}/slots/schedule.php`,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({doctor_id:ACTIVE_SCHEDULE_DOCTOR,...body})});
+    const result=await response.json();
+    if(result.status!=='success')throw new Error(result.message||'Unable to save schedule.');
+    toast(result.message||'Schedule saved.');
+    await loadDoctorSchedule();
+    await Promise.all([loadDoctors(),loadScheduleSummary()]);
+    renderScheduleDoctors();
+    return true;
+  }catch(error){toast(error.message||'Unable to save schedule.','err');return false;}
+}
+async function saveWeeklySchedule(){
+  const weekly=[...document.querySelectorAll('#schedule-week-body tr[data-weekday]')].map(row=>({
+    weekday:Number(row.dataset.weekday),is_available:row.querySelector('.week-available').checked,
+    start_time:row.querySelector('.week-start').value,end_time:row.querySelector('.week-end').value,
+    break_start:row.querySelector('.week-break-start').value,break_end:row.querySelector('.week-break-end').value,
+    slot_duration_minutes:Number(row.querySelector('.week-duration').value),
+    max_per_day:Number(row.querySelector('.week-max-day').value),max_per_slot:Number(row.querySelector('.week-max-slot').value)
+  }));
+  await postSchedule({weekly});
+}
+async function saveDateOverride(){
+  const override=readOverride();
+  if(!override.date){toast('Choose an override date.','warn');return;}
+  await postSchedule({override});
+}
+async function clearDateOverride(){
+  const date=el('override-date').value;
+  if(!date){toast('Choose the override date to clear.','warn');return;}
+  await postSchedule({clear_override:date});
+}
+async function loadScheduleSummary(){
+  try{
+    const response=await mediconnectFetch(`${BASE}/admin/schedule-summary.php`);
+    const result=await response.json();
+    if(result.status!=='success')throw new Error(result.message||'Unable to load today schedule summary.');
+    txt('today-sessions',result.data.available_sessions);
+    txt('today-full-doctors',result.data.fully_booked_doctors);
+  }catch(error){console.error('Schedule summary:',error);}
+}
 
 function renderOvRecent(){
   const box=el('ov-recent');if(!box)return;
@@ -608,14 +877,15 @@ function renderOvPending(){
 }
 function updateStats(){
   txt('st-patients',PATIENTS.length);
-  const appr=DOCTORS.filter(d=>d.is_approved==1||d.profile_complete==1);
+  const appr=DOCTORS.filter(d=>d.is_approved==1);
   const pend=DOCTORS.filter(d=>!d.is_approved||d.is_approved==0);
-  txt('st-doctors',appr.length);txt('st-pending',pend.length);txt('st-appts',APPTS.length);
+  const pendingAppointments=APPTS.filter(a=>(a.status||'').toLowerCase()==='pending').length;
+  txt('st-doctors',DOCTORS.length);txt('st-pending',pendingAppointments);txt('st-appts',APPTS.length);
   const pb=el('pendBadge');if(pb){pb.textContent=pend.length;pb.style.display=pend.length?'inline':'none';}
   txt('doc-pend-lbl',pend.length+' Pending');
-  const sc={pending:0,confirmed:0,completed:0,cancelled:0};let rev=0;
+  const sc={pending:0,confirmed:0,rejected:0,completed:0,cancelled:0};let rev=0;
   APPTS.forEach(a=>{const st=(a.status||'pending').toLowerCase();if(sc[st]!==undefined)sc[st]++;if(['confirmed','completed'].includes(st))rev+=parseFloat(a.consultation_fee||0);});
-  txt('bd-pending',sc.pending);txt('bd-confirmed',sc.confirmed);txt('bd-completed',sc.completed);txt('bd-cancelled',sc.cancelled);
+  txt('bd-pending',sc.pending);txt('bd-confirmed',sc.confirmed);txt('bd-rejected',sc.rejected);txt('bd-completed',sc.completed);txt('bd-cancelled',sc.cancelled);
   txt('st-revenue','Rs. '+rev.toLocaleString());
 }
 
@@ -665,6 +935,8 @@ function viewPat(id){
       <div class="info-item full"><label>Address</label><p>${p.address||'—'}</p></div>
       <div class="info-item full"><label>Medical History</label><p style="font-size:13px;line-height:1.6;">${p.medical_history||'None recorded'}</p></div>
     </div>
+    <div style="font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:1px;color:var(--tx3);margin:16px 0 10px;border-top:1px solid var(--border);padding-top:14px;">Doctor-prescribed Medication History</div>
+    <div id="admin-medication-history"><div style="padding:14px;color:var(--tx3);font-size:12px;">Loading medication records...</div></div>
     <div style="font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:1px;color:var(--tx3);margin:16px 0 10px;border-top:1px solid var(--border);padding-top:14px;">Appointment Summary</div>
     <div class="bd-strip" style="grid-template-columns:repeat(3,1fr);">
       <div class="bd-box"><h3 style="color:var(--violet);">${appts.length}</h3><small>Total</small></div>
@@ -680,7 +952,45 @@ function viewPat(id){
     <button class="btn btn-secondary" onclick="closeModal('m-pat')">Close</button>
     <button class="btn btn-warning" onclick="closeModal('m-pat');openPatientModal(${p.user_id||p.id})"><i class="bi bi-pencil"></i>Edit</button>`;
   openModal('m-pat');
+  loadAdminMedicationHistory(p.user_id||p.id);
 }
+
+async function loadAdminMedicationHistory(userId){
+  const container=el('admin-medication-history');
+  if(!container)return;
+  try{
+    const response=await mediconnectFetch(`${BASE}/patient/medication-history.php?user_id=${encodeURIComponent(userId)}`);
+    const result=await response.json();
+    if(!container.isConnected)return;
+    if(result.status!=='success')throw new Error(result.message||'Unable to load medication history.');
+    const medications=result.data.medications||[];
+    if(!medications.length){
+      container.innerHTML='<div style="padding:14px;color:var(--tx3);font-size:12px;border:1px dashed var(--border2);border-radius:9px;">No medication history recorded.</div>';
+      return;
+    }
+    container.innerHTML=medications.map(m=>{
+      const details=[m.dosage,m.frequency,m.route].filter(Boolean).map(escHTML).join(' · ');
+      const period=[m.start_date,m.end_date].filter(Boolean).map(escHTML).join(' to ');
+      const status=['active','completed','discontinued'].includes(m.status)?m.status:'unknown';
+      const prescriber=Number(m.created_by)===Number(m.patient_id)
+        ?'Patient-reported (existing record)'
+        :(m.prescribing_doctor?'Prescriber: '+escHTML(m.prescribing_doctor):'Prescriber not specified');
+      return `<div class="info-item" style="margin-bottom:8px;">
+        <div style="display:flex;justify-content:space-between;gap:12px;">
+          <strong>${escHTML(m.medication_name)}</strong><span class="sp sp-${status}">${escHTML(status)}</span>
+        </div>
+        <p style="margin-top:5px;">${details||'Dosage/frequency not specified'}</p>
+        ${period?`<p style="margin-top:3px;color:var(--tx3);">${period}</p>`:''}
+        <p style="margin-top:3px;color:var(--tx3);">${prescriber}</p>
+        ${m.notes?`<p style="margin-top:5px;white-space:pre-wrap;">${escHTML(m.notes)}</p>`:''}
+      </div>`;
+    }).join('');
+  }catch(error){
+    if(!container.isConnected)return;
+    container.innerHTML=`<div style="padding:14px;color:var(--danger);font-size:12px;">${escHTML(error.message||'Unable to load medication history.')}</div>`;
+  }
+}
+
 function patForm(p){p=p||{};return`
   <div class="form-grid">
     <div class="form-group"><label>Full Name *</label><input class="form-control" id="pf-name" value="${p.name||''}" placeholder="Full name"></div>
@@ -715,7 +1025,7 @@ async function savePat(id){
   try{
     const url=id?`${BASE}/admin/update-patient.php`:`${BASE}/admin/create-patient.php`;
     if(id)data.user_id=id;
-    const r=await fetch(url,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(data)});
+    const r=await mediconnectFetch(url,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(data)});
     const j=await r.json();
     if(j.status==='success'){toast(id?'Patient updated':'Patient created');closeModal('m-pat');await loadPatients();renderPat();updateStats();}
     else toast(j.message||'Failed','err');
@@ -724,7 +1034,7 @@ async function savePat(id){
 async function deletePat(id,name){
   confirm2(`Delete patient "${name}"? Their appointment history will remain but the account will be removed.`,async()=>{
     try{
-      const r=await fetch(`${BASE}/admin/delete-patient.php`,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({user_id:id})});
+      const r=await mediconnectFetch(`${BASE}/admin/delete-patient.php`,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({user_id:id})});
       const j=await r.json();
       if(j.status==='success'){toast('Patient deleted');await loadPatients();renderPat();updateStats();}
       else toast(j.message||'Failed','err');
@@ -761,7 +1071,7 @@ function renderPendDocs(){
 function setDP(p){DOC_PG=p;renderApprDocs();}
 function renderApprDocs(){
   const q=(el('doc-q')?.value||'').toLowerCase(),sp=(el('doc-spec')?.value||'');
-  const list=DOCTORS.filter(d=>(d.is_approved==1||d.profile_complete==1)).filter(d=>
+  const list=DOCTORS.filter(d=>d.is_approved==1).filter(d=>
     (!q||(d.name||'').toLowerCase().includes(q)||(d.specialization||'').toLowerCase().includes(q))&&(!sp||d.specialization===sp));
   txt('doc-cnt','('+list.length+')');
   const sl=list.slice((DOC_PG-1)*PER,DOC_PG*PER);
@@ -817,7 +1127,7 @@ function viewDoc(id){
 async function approveDoc(uid){
   confirm2('Approve this doctor? They will be able to receive patient appointments.',async()=>{
     try{
-      const r=await fetch(`${BASE}/admin/approve-doctor.php`,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({user_id:uid,action:'approve'})});
+      const r=await mediconnectFetch(`${BASE}/admin/approve-doctor.php`,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({user_id:uid,action:'approve'})});
       const j=await r.json();
       if(j.status==='success'){
         toast('Doctor approved');
@@ -834,7 +1144,7 @@ async function approveDoc(uid){
 async function rejectDoc(uid){
   confirm2('Reject and permanently remove this doctor account? This cannot be undone.',async()=>{
     try{
-      const r=await fetch(`${BASE}/admin/approve-doctor.php`,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({user_id:uid,action:'reject'})});
+      const r=await mediconnectFetch(`${BASE}/admin/approve-doctor.php`,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({user_id:uid,action:'reject'})});
       const j=await r.json();
       if(j.status==='success'){
         toast('Doctor rejected');
@@ -871,7 +1181,8 @@ function renderAppt(){
     <td style="max-width:130px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:var(--tx2);" title="${a.reason||''}">${a.reason||'—'}</td>
     <td style="font-weight:600;color:var(--mint);">${fmtFee(a.consultation_fee)}</td>
     <td>${sPill(a.status)}</td>
-    <td><div style="display:flex;gap:5px;">
+    <td><div style="display:flex;gap:5px;flex-wrap:wrap;">
+      ${a.status==='pending'?`<button class="btn btn-success btn-sm btn-icon" title="Approve after checking schedule" onclick="decideAppointment(${a.id},'approve')"><i class="bi bi-check-lg"></i></button><button class="btn btn-danger btn-sm btn-icon" title="Reject appointment" onclick="decideAppointment(${a.id},'reject')"><i class="bi bi-x-lg"></i></button>`:''}
       <button class="btn btn-secondary btn-sm btn-icon" onclick="viewAppt(${a.id})"><i class="bi bi-eye"></i></button>
       <button class="btn btn-warning btn-sm btn-icon" onclick="openApptModal(${a.id})"><i class="bi bi-pencil"></i></button>
       <button class="btn btn-danger btn-sm btn-icon" onclick="deleteAppt(${a.id})"><i class="bi bi-trash"></i></button>
@@ -880,11 +1191,24 @@ function renderAppt(){
   ).join(''):'<tr><td colspan="9"><div class="empty-state"><i class="bi bi-calendar3"></i><p>No appointments found</p></div></td></tr>';
   el('appt-pag').innerHTML=pgHTML(APPT_PG,list.length,PER,'setAP');
 }
+function decideAppointment(id,action){
+  const verb=action==='approve'?'approve':'reject';
+  confirm2(`Are you sure you want to ${verb} this appointment? ${action==='approve'?'The doctor schedule and remaining capacity will be checked on the server.':''}`,async()=>{
+    try{
+      const response=await mediconnectFetch(`${BASE}/admin/appointment-status.php`,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({appointment_id:id,action})});
+      const result=await response.json();
+      if(result.status!=='success')throw new Error(result.message||'Unable to update appointment.');
+      toast(result.message||`Appointment ${action}d.`);
+      await loadAppts();renderAppt();renderOvRecent();updateStats();
+    }catch(error){toast(error.message||'Unable to update appointment.','err');}
+  });
+}
 function viewAppt(id){
   const a=APPTS.find(x=>x.id==id);if(!a)return;
   el('m-appt-h').innerHTML=`<i class="bi bi-calendar-check-fill"></i>&nbsp;Appointment Details`;
   el('m-appt-b').innerHTML=`<div class="info-grid">
     <div class="info-item"><label>Patient</label><p style="font-weight:600;">${a.patient_name||'—'}</p></div>
+    <div class="info-item"><label>Patient contact</label><p>${escHTML(a.patient_email||'—')}${a.patient_phone?' · '+escHTML(a.patient_phone):''}</p></div>
     <div class="info-item"><label>Doctor</label><p style="font-weight:600;">${a.doctor_name||'—'}</p></div>
     <div class="info-item"><label>Specialization</label><p>${a.specialization||'—'}</p></div>
     <div class="info-item"><label>Hospital</label><p>${a.hospital||'—'}</p></div>
@@ -896,20 +1220,32 @@ function viewAppt(id){
     <div class="info-item full"><label>Doctor Notes</label><p style="line-height:1.7;color:var(--tx2);">${a.notes||'—'}</p></div>
   </div>`;
   el('m-appt-f').innerHTML=`<button class="btn btn-secondary" onclick="closeModal('m-appt')">Close</button>
+    <button class="btn btn-primary" onclick="closeModal('m-appt');openAppointmentSchedule(${Number(a.doctor_id)},'${escHTML(a.appt_date||'')}')"><i class="bi bi-calendar2-week"></i>Check schedule</button>
     <button class="btn btn-warning" onclick="closeModal('m-appt');openApptModal(${a.id})"><i class="bi bi-pencil"></i>Edit</button>
     <button class="btn btn-danger" onclick="closeModal('m-appt');deleteAppt(${a.id})"><i class="bi bi-trash"></i>Delete</button>`;
   openModal('m-appt');
 }
+function openAppointmentSchedule(doctorId,date){
+  ACTIVE_SCHEDULE_DOCTOR=Number(doctorId);
+  navTo('schedules');
+  setScheduleDoctorOptions();
+  el('schedule-doctor-select').value=String(doctorId);
+  el('schedule-date').value=date||localDateString(new Date());
+  loadDoctorSchedule();
+}
 function apptForm(a){a=a||{};
-  const dOpts=DOCTORS.filter(d=>d.is_approved==1||d.profile_complete==1).map(d=>`<option value="${d.id||d.user_id}" ${a.doctor_id==(d.id||d.user_id)?'selected':''}>${d.name}</option>`).join('');
+  const dOpts=DOCTORS.filter(d=>d.is_approved==1).map(d=>`<option value="${d.id||d.user_id}" ${a.doctor_id==(d.id||d.user_id)?'selected':''}>${d.name}</option>`).join('');
   const pOpts=PATIENTS.map(p=>`<option value="${p.user_id||p.id}" ${a.patient_id==(p.user_id||p.id)?'selected':''}>${p.name}</option>`).join('');
+  const states=a.id
+    ?(a.status==='pending'?['pending','confirmed','rejected','cancelled']:a.status==='confirmed'?['confirmed','completed','cancelled']:[a.status||'pending'])
+    :['pending','confirmed'];
   return`<div class="form-grid">
     <div class="form-group"><label>Patient *</label><select class="form-control" id="af-pat"><option value="">Select patient</option>${pOpts}</select></div>
     <div class="form-group"><label>Doctor *</label><select class="form-control" id="af-doc"><option value="">Select doctor</option>${dOpts}</select></div>
     <div class="form-group"><label>Date *</label><input class="form-control" id="af-date" type="date" value="${a.appt_date||''}"></div>
     <div class="form-group"><label>Time *</label><input class="form-control" id="af-time" type="time" value="${a.appt_time||''}"></div>
     <div class="form-group"><label>Status</label><select class="form-control" id="af-st">
-      ${['pending','confirmed','completed','cancelled'].map(s=>`<option value="${s}" ${(a.status||'pending')===s?'selected':''}>${s[0].toUpperCase()+s.slice(1)}</option>`).join('')}
+      ${states.map(s=>`<option value="${s}" ${(a.status||'pending')===s?'selected':''}>${s==='confirmed'?'Approved':s[0].toUpperCase()+s.slice(1)}</option>`).join('')}
     </select></div>
     <div class="form-group"><label>Fee (Rs.)</label><input class="form-control" id="af-fee" type="number" min="0" value="${a.consultation_fee||''}"></div>
     <div class="form-group full"><label>Reason *</label><textarea class="form-control" id="af-reason">${a.reason||''}</textarea></div>
@@ -931,7 +1267,7 @@ async function saveAppt(id){
   try{
     const url=id?`${BASE}/admin/update-appointment.php`:`${BASE}/admin/create-appointment.php`;
     if(id)data.id=id;
-    const r=await fetch(url,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(data)});
+    const r=await mediconnectFetch(url,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(data)});
     const j=await r.json();
     if(j.status==='success'){toast(id?'Appointment updated':'Appointment created');closeModal('m-appt');await loadAppts();renderAppt();updateStats();renderOvRecent();}
     else toast(j.message||'Failed','err');
@@ -940,7 +1276,7 @@ async function saveAppt(id){
 async function deleteAppt(id){
   confirm2('Delete this appointment permanently?',async()=>{
     try{
-      const r=await fetch(`${BASE}/admin/delete-appointment.php`,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({id})});
+      const r=await mediconnectFetch(`${BASE}/admin/delete-appointment.php`,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({id})});
       const j=await r.json();
       if(j.status==='success'){toast('Appointment deleted');await loadAppts();renderAppt();updateStats();renderOvRecent();}
       else toast(j.message||'Failed','err');
@@ -996,7 +1332,7 @@ function downloadCSV(){
   REP.forEach((a,i)=>rows.push([i+1,a.patient_name||'',a.doctor_name||'',a.appt_date||'',a.appt_time||'',a.reason||'',a.consultation_fee||'',a.status||'']));
   const csv=rows.map(r=>r.map(c=>'"'+String(c).replace(/"/g,'""')+'"').join(',')).join('\n');
   const blob=new Blob([csv],{type:'text/csv'});const url=URL.createObjectURL(blob);
-  const a=document.createElement('a');a.href=url;a.download='carevo_report_'+new Date().toISOString().split('T')[0]+'.csv';a.click();URL.revokeObjectURL(url);
+  const a=document.createElement('a');a.href=url;a.download='mediconnect_report_'+new Date().toISOString().split('T')[0]+'.csv';a.click();URL.revokeObjectURL(url);
   toast('CSV downloaded');
 }
 function downloadPDF(){
@@ -1005,34 +1341,36 @@ function downloadPDF(){
   REP.forEach(a=>{const st=(a.status||'pending').toLowerCase();if(sc[st]!==undefined)sc[st]++;if(['confirmed','completed'].includes(st))rev+=parseFloat(a.consultation_fee||0);});
   const from=el('rep-from')?.value||'All time',to=el('rep-to')?.value||'';
   const rows=REP.map((a,i)=>`<tr><td>${i+1}</td><td>${a.patient_name||'—'}</td><td>${a.doctor_name||'—'}</td><td>${a.appt_date||'—'}</td><td>${a.appt_time||'—'}</td><td>${a.reason||'—'}</td><td>${fmtFee(a.consultation_fee)}</td><td>${a.status||'—'}</td></tr>`).join('');
-  const html=`<!DOCTYPE html><html><head><meta charset="UTF-8"><title>CAREVO Report</title><style>body{font-family:Arial,sans-serif;padding:28px;color:#0F172A;}h1{font-size:20px;color:#023859;}.meta{font-size:11px;color:#94A3B8;margin-bottom:16px;}.stats{display:flex;gap:10px;margin-bottom:20px;}.stat{flex:1;background:#f8fafc;border-radius:8px;padding:10px 14px;text-align:center;}.stat h3{font-size:20px;font-weight:800;margin:0;}.stat p{font-size:10px;color:#94A3B8;margin:3px 0 0;}.rev-s{background:#059669;}.rev-s h3,.rev-s p{color:#fff;}table{width:100%;border-collapse:collapse;font-size:12px;}th{background:#0F172A;color:#fff;padding:9px 10px;text-align:left;}td{padding:8px 10px;border-bottom:1px solid #e2e8f0;}tr:nth-child(even) td{background:#f8fafc;}</style></head>
-  <body><h1>CAREVO — Appointment Report</h1><div class="meta">Period: ${from}${to?' to '+to:''} &nbsp;|&nbsp; Generated: ${new Date().toLocaleString()}</div>
+  const html=`<!DOCTYPE html><html><head><meta charset="UTF-8"><title>MediConnect Report</title><style>body{font-family:Arial,sans-serif;padding:28px;color:#0F172A;}h1{font-size:20px;color:#b91c1c;}.meta{font-size:11px;color:#94A3B8;margin-bottom:16px;}.stats{display:flex;gap:10px;margin-bottom:20px;}.stat{flex:1;background:#f8fafc;border-radius:8px;padding:10px 14px;text-align:center;}.stat h3{font-size:20px;font-weight:800;margin:0;}.stat p{font-size:10px;color:#94A3B8;margin:3px 0 0;}.rev-s{background:#059669;}.rev-s h3,.rev-s p{color:#fff;}table{width:100%;border-collapse:collapse;font-size:12px;}th{background:#111827;color:#fff;padding:9px 10px;text-align:left;}td{padding:8px 10px;border-bottom:1px solid #e2e8f0;}tr:nth-child(even) td{background:#f8fafc;}</style></head>
+  <body><h1>MediConnect — Appointment Report</h1><div class="meta">Period: ${from}${to?' to '+to:''} &nbsp;|&nbsp; Generated: ${new Date().toLocaleString()}</div>
   <div class="stats"><div class="stat"><h3>${REP.length}</h3><p>Total</p></div><div class="stat"><h3>${sc.confirmed}</h3><p>Confirmed</p></div>
   <div class="stat"><h3>${sc.completed}</h3><p>Completed</p></div><div class="stat"><h3>${sc.cancelled}</h3><p>Cancelled</p></div>
   <div class="stat"><h3>${sc.pending}</h3><p>Pending</p></div><div class="stat rev-s"><h3>Rs.${rev.toLocaleString()}</h3><p>Revenue</p></div></div>
-  <table><thead><tr><th>#</th><th>Patient</th><th>Doctor</th><th>Date</th><th>Time</th><th>Reason</th><th>Fee</th><th>Status</th></tr></thead><tbody>${rows}</tbody></table></body></html>`;
+  <table><thead><tr><th>#</th><th>Patient</th><th>Doctor</th><th>Date</th><th>Time</th><th>Reason</th><th>Fee</th><th>Status</th></tr></thead><tbody>${rows}</tbody></table><\/body><\/html>`;
   const win=window.open('','_blank');win.document.write(html);win.document.close();win.onload=()=>win.print();
   toast('PDF ready — Print → Save as PDF');
 }
 
 /* ── Data Loading ── */
 async function loadPatients(){
-  try{const r=await fetch(`${BASE}/admin/get-patients.php`);const j=await r.json();PATIENTS=j.data?.patients||j.patients||[];}catch(e){console.error('Patients:',e);}
+  try{const r=await mediconnectFetch(`${BASE}/admin/get-patients.php`);const j=await r.json();PATIENTS=j.data?.patients||j.patients||[];}catch(e){console.error('Patients:',e);}
 }
 async function loadDoctors(){
   try{
-    const r=await fetch(`${BASE}/admin/get-doctors.php`);const j=await r.json();
+    const r=await mediconnectFetch(`${BASE}/admin/get-doctors.php`);const j=await r.json();
     DOCTORS=j.data?.doctors||j.doctors||[];
-    const specs=[...new Set(DOCTORS.filter(d=>d.is_approved==1||d.profile_complete==1).map(d=>d.specialization).filter(Boolean))];
+    const specs=[...new Set(DOCTORS.filter(d=>d.is_approved==1).map(d=>d.specialization).filter(Boolean))];
     const sf=el('doc-spec');if(sf)sf.innerHTML='<option value="">All Specializations</option>'+specs.map(s=>`<option value="${s}">${s}</option>`).join('');
+    setScheduleDoctorOptions();
+    renderScheduleDoctors();
   }catch(e){console.error('Doctors:',e);}
 }
 async function loadAppts(){
-  try{const r=await fetch(`${BASE}/admin/get-appointments.php`);const j=await r.json();APPTS=j.data?.appointments||j.appointments||[];}catch(e){console.error('Appointments:',e);}
+  try{const r=await mediconnectFetch(`${BASE}/admin/get-appointments.php`);const j=await r.json();APPTS=j.data?.appointments||j.appointments||[];}catch(e){console.error('Appointments:',e);}
 }
 function doLogout(){
   if(confirm('Log out of Admin Panel?')){
-    fetch('http://localhost/carevoBackend/api/auth/logout.php').finally(()=>{
+    mediconnectFetch(`${BASE}/auth/logout.php`, { method: 'POST' }).finally(()=>{
       window.location.href='login.html';
     });
   }
@@ -1041,16 +1379,19 @@ function doLogout(){
 
 async function init(){
   try{
-    const r=await fetch('http://localhost/carevoBackend/api/admin/check-session.php');
+    const r=await mediconnectFetch(`${BASE}/admin/check-session.php`);
     const j=await r.json();
     if(j.status!=='success'){window.location.href='login.html';return;}
   }catch(e){window.location.href='login.html';return;}
   await Promise.all([loadPatients(),loadDoctors(),loadAppts()]);
+  el('schedule-date').value=localDateString(new Date());
+  el('override-date').min=localDateString(new Date());
   updateStats();
   renderPat();
   renderPendDocs();
   renderOvRecent();
   renderOvPending();
+  await loadScheduleSummary();
   setRep('month',document.querySelector('#pg-reports .filter-btn'));
 }
 init();

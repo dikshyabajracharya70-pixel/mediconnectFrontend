@@ -3,10 +3,10 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>CAREVO — Patient Dashboard</title>
+<title>MediConnect — Patient Dashboard</title>
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.css">
 <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
-<script src="js/carevo-api.js"></script>
+<script src="js/mediconnect-api.js?v=20261222-medication-permissions"></script>
 <style>
 :root{
   --sb-bg:#023859; --sb-border:rgba(255,255,255,.08);
@@ -146,6 +146,7 @@ section{margin-bottom:60px;scroll-margin-top:82px;}
 .ab-confirmed{background:rgba(5,150,105,.1);color:var(--mint);}
 .ab-cancelled{background:rgba(220,38,38,.1);color:var(--danger);}
 .ab-completed{background:rgba(14,165,233,.1);color:var(--sky);}
+.ab-rejected{background:rgba(220,38,38,.1);color:var(--danger);}
 .bmi-bar{height:8px;border-radius:99px;background:var(--surface2);overflow:hidden;margin:8px 0 4px;}
 .bmi-fill{height:100%;border-radius:99px;transition:width .6s ease;}
 .btn{padding:9px 18px;border:none;border-radius:var(--r);cursor:pointer;font-size:13px;font-weight:600;font-family:'Poppins',sans-serif;transition:transform .18s,box-shadow .18s,background .18s;display:inline-flex;align-items:center;gap:6px;}
@@ -295,7 +296,19 @@ section{margin-bottom:60px;scroll-margin-top:82px;}
 @media(max-width:1100px){.stats-grid{grid-template-columns:repeat(2,1fr);}.doc-grid{grid-template-columns:1fr 1fr;}.report-stats{grid-template-columns:repeat(2,1fr);}.report-grid{grid-template-columns:1fr;}.health-summary-grid{grid-template-columns:1fr 1fr;}}
 @media(max-width:900px){:root{--sw:64px;}.sidebar li span,.logo h3,.prof-txt,.nav-label{display:none;}.logo{justify-content:center;}.profile{justify-content:center;}.sidebar ul{padding:3px 7px;}.sidebar li{justify-content:center;padding:10px 9px;}.sb-footer{padding:7px;}}
 @media(max-width:600px){:root{--sw:0px;}.sidebar{display:none;}.main{margin-left:0;width:100%;}.stats-grid,.report-stats{grid-template-columns:1fr 1fr;}.doc-grid{grid-template-columns:1fr;}.p2col{grid-template-columns:1fr;}.pinfo.full{grid-column:span 1;}.content{padding:16px 14px 60px;}.top-bar{padding:0 16px;height:60px;}.welcome{padding:24px;}.w-ava{display:none;}.vitals-row{grid-template-columns:1fr 1fr;}.det-grid{grid-template-columns:1fr;}.det-item.full{grid-column:span 1;}.bk-row{grid-template-columns:1fr;}.report-filter-bar{flex-direction:column;align-items:stretch;}.health-summary-grid{grid-template-columns:1fr;}}
+.med-history-card{margin-top:18px;}
+.med-history-toolbar{display:flex;justify-content:flex-end;}
+.med-row{display:grid;grid-template-columns:minmax(160px,1.4fr) minmax(100px,.7fr) minmax(120px,.8fr) minmax(100px,.7fr);gap:12px;align-items:center;padding:14px 20px;border-top:1px solid var(--border);}
+.med-row:first-child{border-top:none;}
+.med-row strong{font-size:13.5px;}
+.med-row small{display:block;font-size:11.5px;color:var(--tx3);margin-top:3px;}
+.med-status{display:inline-flex;width:max-content;padding:4px 9px;border-radius:99px;font-size:11px;font-weight:600;text-transform:capitalize;}
+.med-status.active{background:rgba(5,150,105,.1);color:var(--mint);}
+.med-status.completed{background:rgba(14,165,233,.1);color:var(--sky);}
+.med-status.discontinued{background:rgba(220,38,38,.1);color:var(--danger);}
+@media(max-width:800px){.med-row{grid-template-columns:1fr 1fr;}}
 </style>
+<link rel="stylesheet" href="mediconnect-theme.css">
 </head>
 <body>
 
@@ -308,7 +321,7 @@ section{margin-bottom:60px;scroll-margin-top:82px;}
 <aside class="sidebar">
   <div class="logo">
     <div class="logo-icon"><i class="bi bi-heart-pulse-fill"></i></div>
-    <h3>CARE<span>VO</span></h3>
+    <h3>MEDI<span>CONNECT</span></h3>
   </div>
   <div class="sb-sep"></div>
   <div class="profile">
@@ -337,7 +350,7 @@ section{margin-bottom:60px;scroll-margin-top:82px;}
   <div class="top-bar">
     <div class="tb-left">
       <div class="tb-icon"><i class="bi bi-heart-pulse-fill"></i></div>
-      <div class="tb-info"><strong>CAREVO</strong><span id="tbSub">Patient Dashboard</span></div>
+      <div class="tb-info"><strong>MediConnect</strong><span id="tbSub">Patient Dashboard</span></div>
     </div>
     <div class="tb-right">
       <div class="tb-date"><i class="bi bi-calendar3"></i><span id="tdate">—</span></div>
@@ -448,7 +461,7 @@ section{margin-bottom:60px;scroll-margin-top:82px;}
             <div id="hConditions"></div>
           </div>
           <div class="p2col">
-            <div class="pinfo"><div class="pl">Medications</div><div class="pv" id="hMeds">—</div></div>
+            <div class="pinfo"><div class="pl">Self-Reported Current Medications</div><div class="pv" id="hMeds">—</div></div>
             <div class="pinfo"><div class="pl">Past Surgeries</div><div class="pv" id="hSurgery">—</div></div>
             <div class="pinfo"><div class="pl">Family History</div><div class="pv" id="hFamily">—</div></div>
             <div class="pinfo"><div class="pl">Lifestyle</div><div class="pv" id="hLifestyle">—</div></div>
@@ -456,12 +469,21 @@ section{margin-bottom:60px;scroll-margin-top:82px;}
           </div>
         </div>
       </div>
+      <div class="card med-history-card">
+        <div class="card-head">
+          <h3><i class="bi bi-capsule"></i> Medication History</h3>
+        </div>
+        <div style="padding:12px 20px 0;color:var(--tx3);font-size:12px;">Medication records are provided and updated by your doctor.</div>
+        <div id="medHistoryList">
+          <div style="padding:28px;text-align:center;color:var(--tx3);font-size:13px;">Loading medication history...</div>
+        </div>
+      </div>
     </section>
 
     <!-- ══════════════ REPORTS ══════════════ -->
     <section id="reports">
       <div class="print-header">
-        <h2>CAREVO — My Health Report</h2>
+        <h2>MediConnect — My Health Report</h2>
         <p id="printMeta">Patient: — &nbsp;|&nbsp; Printed on —</p>
       </div>
 
@@ -598,27 +620,17 @@ section{margin-bottom:60px;scroll-margin-top:82px;}
       <div><h4 id="bkDocName">—</h4><p id="bkDocSpec">—</p></div>
     </div>
     <div class="bk-body">
-      <div class="bk-note"><i class="bi bi-info-circle-fill"></i>Please select your preferred date and time. The doctor will confirm within 24 hours.</div>
+      <div class="bk-note"><i class="bi bi-info-circle-fill"></i>Please select your preferred date and time. An administrator will review your appointment request.</div>
       <div id="slotStatusBox" style="display:none;"></div>
       <div class="bk-fg">
         <label><i class="bi bi-calendar3"></i> Appointment Date</label>
-        <input type="date" id="bkDate" onchange="checkSlotAvailability()">
+        <input type="date" id="bkDate" onchange="loadAvailableSlots()">
       </div>
       <div class="bk-row">
         <div class="bk-fg">
           <label><i class="bi bi-clock"></i> Preferred Time</label>
           <select id="bkTime" onchange="checkSlotAvailability()">
             <option value="">Select time</option>
-            <option value="08:00">08:00 AM</option>
-            <option value="09:00">09:00 AM</option>
-            <option value="10:00">10:00 AM</option>
-            <option value="11:00">11:00 AM</option>
-            <option value="12:00">12:00 PM</option>
-            <option value="13:00">01:00 PM</option>
-            <option value="14:00">02:00 PM</option>
-            <option value="15:00">03:00 PM</option>
-            <option value="16:00">04:00 PM</option>
-            <option value="17:00">05:00 PM</option>
           </select>
         </div>
         <div class="bk-fg">
@@ -725,7 +737,7 @@ function renderDoctors(list){
       +'<div class="doc-ava" style="background:'+bg+';">'+ini+'</div>'
       +'<h4>'+d.name+'</h4><p>'+(d.specialization||'General')+'</p>'
       +'<div class="doc-hosp"><i class="bi bi-hospital" style="font-size:11px;"></i> '+(d.hospital||'—')+'</div>'
-      +'<div class="doc-avail">Available</div></div>';
+      +'<div class="doc-avail">View appointment slots</div></div>';
   }).join('');
 }
 
@@ -737,7 +749,7 @@ searchInput.addEventListener('input',function(){
   var filtered=DOCTORS.filter(function(d){return (d.name||'').toLowerCase().includes(q)||(d.specialization||'').toLowerCase().includes(q)||(d.hospital||'').toLowerCase().includes(q);});
   renderDoctors(filtered);
   if(!filtered.length){searchResults.innerHTML='<div class="no-results"><i class="bi bi-search"></i> No doctors found</div>';}
-  else{searchResults.innerHTML=filtered.map(function(d){var idx=DOCTORS.indexOf(d);var bg=docColor(idx);return '<div class="sr-item" onclick="openDoc('+idx+');clearSearch();">'+'<div class="sr-ava" style="background:'+bg+';">'+docIni(d.name)+'</div>'+'<div class="sr-info"><strong>'+d.name+'</strong><br><small>'+(d.specialization||'')+(d.hospital?' · '+d.hospital:'')+'</small></div>'+'<span class="sr-badge">Available</span></div>';}).join('');}
+  else{searchResults.innerHTML=filtered.map(function(d){var idx=DOCTORS.indexOf(d);var bg=docColor(idx);return '<div class="sr-item" onclick="openDoc('+idx+');clearSearch();">'+'<div class="sr-ava" style="background:'+bg+';">'+docIni(d.name)+'</div>'+'<div class="sr-info"><strong>'+d.name+'</strong><br><small>'+(d.specialization||'')+(d.hospital?' · '+d.hospital:'')+'</small></div>'+'<span class="sr-badge">Select date</span></div>';}).join('');}
   searchResults.classList.add('show');
 });
 document.addEventListener('click',function(e){if(!e.target.closest('.search-bar-wrap')) searchResults.classList.remove('show');});
@@ -763,39 +775,71 @@ function bookAppt(i){
   document.getElementById('bkDate').min=today;document.getElementById('bkDate').value='';
   document.getElementById('bkTime').value='';document.getElementById('bkReason').value='';
   document.getElementById('slotStatusBox').style.display='none';document.getElementById('slotStatusBox').innerHTML='';
-  document.getElementById('bkConfirmBtn').disabled=false;
+  document.getElementById('bkTime').innerHTML='<option value="">Choose a date first</option>';
+  document.getElementById('bkConfirmBtn').disabled=true;
   closeMod();document.getElementById('bkModal').classList.add('show');
 }
 function closeBk(){document.getElementById('bkModal').classList.remove('show');}
 
-var WORKING_HOURS=['08:00','09:00','10:00','11:00','12:00','13:00','14:00','15:00','16:00','17:00'];
-var HOUR_LABELS={'08:00':'8 AM','09:00':'9 AM','10:00':'10 AM','11:00':'11 AM','12:00':'12 PM','13:00':'1 PM','14:00':'2 PM','15:00':'3 PM','16:00':'4 PM','17:00':'5 PM'};
+async function loadAvailableSlots(){
+  var date=document.getElementById('bkDate').value;
+  var select=document.getElementById('bkTime'),box=document.getElementById('slotStatusBox'),btn=document.getElementById('bkConfirmBtn');
+  select.innerHTML='<option value="">Loading available sessions…</option>';select.disabled=true;btn.disabled=true;
+  if(!date){select.innerHTML='<option value="">Choose a date first</option>';select.disabled=false;return;}
+  try{
+    var res=await mediconnectFetch(`${window.MEDICONNECT_API_BASE}/slots/check.php`,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({doctor_id:currentBookDoc.id,date:date})});
+    var response=await res.json();
+    if(response.status!=='success')throw new Error(response.message||'Could not load available sessions.');
+    var data=response.data||{};
+    var slots=data.slots||[];
+    select.innerHTML='<option value="">Select an appointment time</option>'+slots.map(function(slot){
+      var label=slot.time+'–'+slot.end_time+' ('+slot.remaining+' remaining)';
+      return '<option value="'+slot.time+'" '+(!slot.available?'disabled':'')+'>'+label+'</option>';
+    }).join('');
+    select.disabled=false;
+    box.style.display='block';
+    if(!data.schedule||!Number(data.schedule.is_available)){
+      box.innerHTML='<div class="slot-status slot-full"><i class="bi bi-calendar-x-fill"></i><div><strong>Doctor unavailable</strong><br>No schedule is available for this date.</div></div>';
+      select.innerHTML='<option value="">No sessions available</option>';select.disabled=true;return;
+    }
+    if(!slots.length){
+      box.innerHTML='<div class="slot-status slot-full"><i class="bi bi-calendar-x-fill"></i><div><strong>No sessions available</strong><br>The configured work period is too short for an appointment.</div></div>';
+      select.innerHTML='<option value="">No sessions available</option>';select.disabled=true;return;
+    }
+    if(!slots.some(function(slot){return slot.available;})){
+      box.innerHTML='<div class="slot-status slot-full"><i class="bi bi-calendar-x-fill"></i><div><strong>Fully booked for this day</strong><br>Please choose another date.</div></div>';
+    }else{
+      box.innerHTML='<div class="slot-status slot-ok"><i class="bi bi-check-circle-fill"></i><div><strong>'+slots.filter(function(slot){return slot.available;}).length+' sessions available</strong><br>Select a time to see remaining capacity.</div></div>';
+    }
+  }catch(error){
+    select.innerHTML='<option value="">Unable to load sessions</option>';select.disabled=true;btn.disabled=true;
+    box.style.display='block';box.innerHTML='<div class="slot-status slot-full"><i class="bi bi-exclamation-circle"></i><div>'+error.message+'</div></div>';
+  }
+}
 
 async function checkSlotAvailability(){
   var date=document.getElementById('bkDate').value;var time=document.getElementById('bkTime').value;
   var box=document.getElementById('slotStatusBox');var btn=document.getElementById('bkConfirmBtn');
-  if(!date||!time){box.style.display='none';btn.disabled=false;return;}
-  var hour=parseInt(time.split(':')[0]);
+  if(!date||!time){btn.disabled=true;return;}
+  btn.disabled=true;
   try{
-    var res=await fetch('http://localhost/carevoBackend/api/slots/check.php',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({doctor_id:currentBookDoc.id,date:date,hour:hour})});
-    var data=await res.json();if(data.status!=='success'){box.style.display='none';return;}
-    var dayFull=data.daily_used>=data.daily_max;var hourFull=data.hourly_used>=data.hourly_max;
-    var hourChecks=await Promise.all(WORKING_HOURS.map(async function(h){var hNum=parseInt(h.split(':')[0]);var r=await fetch('http://localhost/carevoBackend/api/slots/check.php',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({doctor_id:currentBookDoc.id,date:date,hour:hNum})});var d=await r.json();return{hour:h,full:(d.hourly_used>=d.hourly_max)};}));
-    var hoursHtml=hourChecks.map(function(h){return '<span class="slot-hr '+(h.full?'slot-hr-full':'slot-hr-ok')+'">'+HOUR_LABELS[h.hour]+'</span>';}).join('');
+    var res=await mediconnectFetch(`${window.MEDICONNECT_API_BASE}/slots/check.php`,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({doctor_id:currentBookDoc.id,date:date,time:time})});
+    var response=await res.json();if(response.status!=='success')throw new Error(response.message||'Could not check the selected session.');
+    var data=response.data||{};
     box.style.display='block';
-    if(dayFull){box.innerHTML='<div class="slot-status slot-full"><i class="bi bi-calendar-x-fill"></i><div><strong>Fully booked for this day</strong><br>All '+data.daily_max+' slots taken. Please choose a different date.</div></div>';btn.disabled=true;}
-    else if(hourFull){box.innerHTML='<div class="slot-status slot-warn"><i class="bi bi-clock-history"></i><div><strong>This time slot is fully booked</strong><br>Please choose a different time.<div class="slot-hours">'+hoursHtml+'</div></div></div>';btn.disabled=true;}
-    else{var remaining=data.daily_max-data.daily_used;box.innerHTML='<div class="slot-status slot-ok"><i class="bi bi-check-circle-fill"></i><div><strong>Slot available!</strong> '+(remaining<=3?'Only '+remaining+' slots left today.':'This time is open.')+'<div class="slot-hours">'+hoursHtml+'</div></div></div>';btn.disabled=false;}
-  }catch(e){box.style.display='none';btn.disabled=false;}
+    var slot=data.selected_slot;
+    if(!slot||!slot.available){box.innerHTML='<div class="slot-status slot-full"><i class="bi bi-calendar-x-fill"></i><div><strong>Session no longer available</strong><br>Refresh the date and choose another time.</div></div>';btn.disabled=true;}
+    else{box.innerHTML='<div class="slot-status slot-ok"><i class="bi bi-check-circle-fill"></i><div><strong>Session available</strong><br>'+slot.remaining+' of '+slot.capacity+' places remaining. '+data.daily_used+' of '+data.daily_max+' daily appointments booked.</div></div>';btn.disabled=false;}
+  }catch(e){box.style.display='block';box.innerHTML='<div class="slot-status slot-full"><i class="bi bi-exclamation-circle"></i><div>'+e.message+'</div></div>';btn.disabled=true;}
 }
 
 async function confirmBooking(){
   var date=document.getElementById('bkDate').value;var time=document.getElementById('bkTime').value;var reason=document.getElementById('bkReason').value;
   if(!date){toast('Please select a date','err');return;}if(!time){toast('Please select a time','err');return;}if(!reason){toast('Please select a reason','err');return;}
   var btn=document.getElementById('bkConfirmBtn');if(btn.disabled){toast('This slot is fully booked.','err');return;}
-  var user=JSON.parse(sessionStorage.getItem('carevoUser')||'{}');btn.disabled=true;btn.innerHTML='<div class="spinner" style="width:16px;height:16px;border-width:2px;"></div> Booking...';
+  var user=JSON.parse(sessionStorage.getItem('mediconnectUser')||'{}');btn.disabled=true;btn.innerHTML='<div class="spinner" style="width:16px;height:16px;border-width:2px;"></div> Booking...';
   try{
-    var res=await fetch('http://localhost/carevoBackend/api/appointments/appointments-book.php',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({doctor_id:currentBookDoc.id,appt_date:date,appt_time:time,reason:reason,user_id:user.user_id})});
+    var res=await mediconnectFetch(`${window.MEDICONNECT_API_BASE}/appointments/appointments-book.php`,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({doctor_id:currentBookDoc.id,appt_date:date,appt_time:time,reason:reason,user_id:user.user_id})});
     var data=await res.json();
     if(data.status==='success'){closeBk();toast('Appointment booked with '+currentBookDoc.name.split(' ').slice(0,2).join(' '));loadAppointments();document.getElementById('appointments').scrollIntoView({behavior:'smooth'});}
     else{toast(data.message||'Failed to book','err');btn.disabled=false;btn.innerHTML='<i class="bi bi-check-circle"></i> Confirm';}
@@ -803,9 +847,9 @@ async function confirmBooking(){
 }
 
 async function loadAppointments(){
-  var user=JSON.parse(sessionStorage.getItem('carevoUser')||'{}');
+  var user=JSON.parse(sessionStorage.getItem('mediconnectUser')||'{}');
   try{
-    var res=await fetch('http://localhost/carevoBackend/api/appointments/get.php?user_id='+user.user_id);
+    var res=await mediconnectFetch(`${window.MEDICONNECT_API_BASE}/appointments/get.php?user_id=${user.user_id}`);
     var data=await res.json();
     var box=document.getElementById('apptList');
     var appts=(data.data&&data.data.appointments)?data.data.appointments:[];
@@ -814,6 +858,7 @@ async function loadAppointments(){
     if(!appts.length){box.innerHTML='<div style="padding:36px;text-align:center;color:var(--tx3);font-size:13px;"><i class="bi bi-calendar-plus" style="font-size:30px;display:block;margin-bottom:10px;"></i>No appointments yet. Find a doctor and book one!</div>';return;}
     box.innerHTML=appts.map(function(a,i){
       var bg=docColor(i);var ini=docIni(a.doctor_name||'Dr');var st=(a.status||'pending').toLowerCase();var stClass='ab-'+st;var canCancel=(st==='pending'||st==='confirmed');
+      var statusLabel=st==='confirmed'?'Approved':st;
       return '<div class="appt-row">'
         +'<div class="appt-ava" style="background:'+bg+';">'+ini+'</div>'
         +'<div class="appt-meta"><strong>'+(a.doctor_name||'—')+'</strong><small>'+(a.specialization||'')+(a.reason?' &nbsp;·&nbsp; '+a.reason:'')+'</small></div>'
@@ -821,7 +866,7 @@ async function loadAppointments(){
           +'<span class="time-tag"><i class="bi bi-calendar3" style="font-size:11px;margin-right:4px;"></i>'+a.appt_date+'</span>'
           +'<span class="time-tag"><i class="bi bi-clock" style="font-size:11px;margin-right:4px;"></i>'+a.appt_time+'</span>'
         +'</div>'
-        +'<span class="abadge '+stClass+'">'+st+'</span>'
+        +'<span class="abadge '+stClass+'">'+statusLabel+'</span>'
         +(canCancel?'<button onclick="cancelAppt('+a.id+')" style="margin-left:8px;padding:4px 10px;border-radius:8px;border:1px solid rgba(220,38,38,.3);background:rgba(220,38,38,.07);color:var(--danger);font-size:11px;font-weight:600;cursor:pointer;font-family:Poppins,sans-serif;"><i class="bi bi-x-circle"></i></button>':'')
         +'</div>';
     }).join('');
@@ -830,8 +875,8 @@ async function loadAppointments(){
 
 async function cancelAppt(apptId){
   if(!confirm('Cancel this appointment?')) return;
-  var user=JSON.parse(sessionStorage.getItem('carevoUser')||'{}');
-  try{var res=await fetch('http://localhost/carevoBackend/api/appointments/appointments-update.php',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({user_id:user.user_id,appointment_id:apptId,status:'cancelled'})});var data=await res.json();if(data.status==='success'){toast('Appointment cancelled');loadAppointments();}else{toast(data.message||'Could not cancel','err');}}catch(e){toast('Network error','err');}
+  var user=JSON.parse(sessionStorage.getItem('mediconnectUser')||'{}');
+  try{var res=await mediconnectFetch(`${window.MEDICONNECT_API_BASE}/appointments/appointments-update.php`,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({user_id:user.user_id,appointment_id:apptId,status:'cancelled'})});var data=await res.json();if(data.status==='success'){toast('Appointment cancelled');loadAppointments();}else{toast(data.message||'Could not cancel','err');}}catch(e){toast('Network error','err');}
 }
 
 /* ══ REPORTS ══ */
@@ -940,11 +985,46 @@ function exportCSV(){
   var csv=[header,...rows].map(function(r){return r.map(function(v){return '"'+String(v).replace(/"/g,'""')+'"';}).join(',');}).join('\n');
   var blob=new Blob([csv],{type:'text/csv'});
   var url=URL.createObjectURL(blob);
-  var a=document.createElement('a');a.href=url;a.download='carevo-my-report-'+new Date().toISOString().split('T')[0]+'.csv';a.click();URL.revokeObjectURL(url);
+  var a=document.createElement('a');a.href=url;a.download='mediconnect-my-report-'+new Date().toISOString().split('T')[0]+'.csv';a.click();URL.revokeObjectURL(url);
   toast('Report exported as CSV');
 }
 
 function printReport(){buildReport();setTimeout(function(){window.print();},200);}
+
+function medEsc(value){
+  return String(value||'').replace(/[&<>"']/g,function(ch){
+    return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#039;'}[ch];
+  });
+}
+
+async function loadMedicationHistory(){
+  var list=document.getElementById('medHistoryList');
+  if(!list) return;
+  try{
+    var data=await mediconnectGetMedicationHistory();
+    if(data.status!=='success'){throw new Error(data.message||'Unable to load medication history');}
+    var meds=data.data.medications||[];
+    if(!meds.length){
+      list.innerHTML='<div style="padding:28px;text-align:center;color:var(--tx3);font-size:13px;"><i class="bi bi-capsule" style="font-size:26px;display:block;margin-bottom:8px;"></i>No medication history recorded.</div>';
+      return;
+    }
+    list.innerHTML=meds.map(function(m){
+      var period=[m.start_date,m.end_date].filter(Boolean).join(' to ');
+      var details=[m.dosage,m.frequency,m.route].filter(Boolean).join(' · ');
+      var prescriber=Number(m.created_by)===Number(m.patient_id)
+        ?'Patient-reported (existing record)'
+        :(m.prescribing_doctor||'Prescriber not specified');
+      return '<div class="med-row">'
+        +'<div><strong>'+medEsc(m.medication_name)+'</strong><small>'+medEsc(details||'Dosage/frequency not specified')+'</small></div>'
+        +'<div><span class="med-status '+medEsc(m.status)+'">'+medEsc(m.status)+'</span></div>'
+        +'<div><small>'+medEsc(period||'Dates not specified')+'</small></div>'
+        +'<div><small>'+medEsc(prescriber)+'</small></div>'
+      +'</div>';
+    }).join('');
+  }catch(e){
+    list.innerHTML='<div style="padding:28px;text-align:center;color:var(--danger);font-size:13px;">'+medEsc(e.message||'Unable to load medication history')+'</div>';
+  }
+}
 
 function toast(msg,type){
   var el=document.createElement('div');el.className='toast'+(type?' '+type:'');
@@ -953,20 +1033,22 @@ function toast(msg,type){
   document.body.appendChild(el);setTimeout(function(){el.remove();},3500);
 }
 
-function doLogout(){if(confirm('Log out of CAREVO?')){carevoLogout();}}
+function doLogout(){if(confirm('Log out of MediConnect?')){mediconnectLogout();}}
 
 async function init(){
-  var user=JSON.parse(sessionStorage.getItem('carevoUser')||'{}');
+  var user=JSON.parse(sessionStorage.getItem('mediconnectUser')||'{}');
   if(!user.user_id){window.location.href='login.html';return;}
-  try{var res=await fetch('http://localhost/carevoBackend/api/patient/get-profile.php?user_id='+user.user_id);var data=await res.json();if(data.status==='success'&&data.data.patient) populate(data.data.patient);}catch(e){console.error('Profile error',e);}
-  try{var dres=await fetch('http://localhost/carevoBackend/api/doctor/get-doctors.php?user_id='+user.user_id);var ddata=await dres.json();if(ddata.status==='success') DOCTORS=ddata.data.doctors||[];}catch(e){console.error('Doctors error',e);}
+  try{var res=await mediconnectFetch(`${window.MEDICONNECT_API_BASE}/patient/get-profile.php?user_id=${user.user_id}`);var data=await res.json();if(data.status==='success'&&data.data.patient) populate(data.data.patient);}catch(e){console.error('Profile error',e);}
+  try{var dres=await mediconnectFetch(`${window.MEDICONNECT_API_BASE}/doctor/get-doctors.php?user_id=${user.user_id}`);var ddata=await dres.json();if(ddata.status==='success') DOCTORS=ddata.data.doctors||[];}catch(e){console.error('Doctors error',e);}
   if(!DOCTORS.length){DOCTORS=[{id:1,name:'Dr. Balen Shah',specialization:'General Physician',hospital:'Nepal Mediciti Hospital',experience_years:12,consultation_fee:'Rs. 800',availability:'Mon-Fri 10AM-4PM',languages:'Nepali, English',education:'MBBS, MD',about:'Experienced general physician specialising in preventive care.'},{id:2,name:'Dr. Deepak Malla',specialization:'Cardiologist',hospital:'Norvic Hospital',experience_years:18,consultation_fee:'Rs. 1,500',availability:'Tue, Thu, Sat 9AM-1PM',languages:'Nepali, English',education:'MBBS, MD Cardiology',about:'Leading cardiologist with expertise in interventional cardiology.'},{id:3,name:'Dr. Niryuta Singh',specialization:'Dermatologist',hospital:'HAMS Hospital',experience_years:9,consultation_fee:'Rs. 1,000',availability:'Mon, Wed, Fri 2PM-6PM',languages:'Nepali, English',education:'MBBS, MD Dermatology',about:'Specialist in skin disorders and cosmetic dermatology.'},{id:4,name:'Dr. Anish Shrestha',specialization:'Orthopedic Surgeon',hospital:'Grande Hospital',experience_years:14,consultation_fee:'Rs. 1,200',availability:'Mon-Sat 8AM-12PM',languages:'Nepali, English',education:'MBBS, MS Ortho',about:'Orthopedic surgeon specialising in joint replacement and sports injuries.'},{id:5,name:'Dr. Priya Acharya',specialization:'Pediatrician',hospital:'Kanti Children Hospital',experience_years:10,consultation_fee:'Rs. 700',availability:'Mon-Fri 9AM-5PM',languages:'Nepali, English',education:'MBBS, MD Pediatrics',about:'Dedicated pediatrician for newborns, children, and adolescents.'},{id:6,name:'Dr. Suman Tamang',specialization:'Neurologist',hospital:'Mediciti Hospital',experience_years:16,consultation_fee:'Rs. 2,000',availability:'Wed, Fri 11AM-3PM',languages:'Nepali, English',education:'MBBS, DM Neurology',about:'Neurologist with expertise in stroke management and epilepsy.'}];}
   renderDoctors(DOCTORS);
   await loadAppointments();
+  await loadMedicationHistory();
   document.getElementById('loadingOverlay').style.display='none';
 }
 
 init();
+setInterval(loadAppointments,60000);
 </script>
 </body>
 </html>

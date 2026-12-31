@@ -1,0 +1,400 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>MediConnect – Book a doctor at the hospital you trust</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.css">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,600&family=Instrument+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{
+  --ink:#07110d; --muted:#4a5f56; --teal:#1f6b4a; --teal-d:#0c2a1e; --mint:#dbe8de; --steel:#9fb0a8; --glow:#52e08f;
+  --paper:#eef2ee; --white:#fff; --coral:#c9a227; --line:#c9d6cd;
+  --serif:'Fraunces',Georgia,serif; --sans:'Instrument Sans',system-ui,sans-serif;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth;scroll-padding-top:90px}
+body{font-family:var(--sans);color:var(--ink);background:var(--paper);line-height:1.6;overflow-x:hidden}
+img{max-width:100%;display:block}
+a{color:inherit}
+:focus-visible{outline:3px solid var(--coral);outline-offset:3px}
+.wrap{max-width:1160px;margin:0 auto;padding:0 28px}
+h1,h2,h3{font-family:var(--serif);font-weight:600;line-height:1.15;letter-spacing:-.01em}
+
+/* NAV */
+header{position:sticky;top:0;z-index:50;background:rgba(238,242,238,.92);backdrop-filter:blur(10px);border-bottom:1px solid var(--line)}
+.nav{display:flex;align-items:center;justify-content:space-between;height:76px}
+.logo{font-family:var(--serif);font-size:26px;font-weight:600;text-decoration:none;display:flex;align-items:center;gap:8px}
+.logo i{color:var(--coral);font-size:22px}
+.logo b{color:var(--teal);font-weight:600}
+.links{display:flex;gap:34px;list-style:none}
+.links a{text-decoration:none;font-weight:500;color:var(--muted);padding:6px 0;border-bottom:2px solid transparent;transition:.2s}
+.links a:hover,.links a.active{color:var(--ink);border-color:var(--coral)}
+.nav-btns{display:flex;gap:10px}
+.btn{display:inline-flex;align-items:center;gap:8px;padding:12px 24px;border-radius:8px;font-weight:600;font-size:15px;text-decoration:none;border:2px solid var(--teal);transition:.2s;cursor:pointer;font-family:var(--sans)}
+.btn-fill{background:var(--teal);color:#fff}
+.btn-fill:hover{background:var(--teal-d);border-color:var(--teal-d)}
+.btn-line{color:var(--teal);background:transparent}
+.btn-line:hover{background:var(--teal);color:#fff}
+.btn-coral{background:var(--coral);border-color:var(--coral);color:var(--ink)}
+.btn-coral:hover{background:#e0b92f;border-color:#e0b92f}
+.burger{display:none;background:none;border:0;font-size:28px;color:var(--ink);cursor:pointer}
+
+/* HERO */
+.hero{position:relative;color:#fff;background:var(--teal-d);border-bottom:4px solid var(--coral)}
+.hero img.bg{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:.35}
+.hero::after{content:"";position:absolute;inset:0;background:linear-gradient(100deg,var(--teal-d) 25%,rgba(12,42,30,.35))}
+.hero .wrap{position:relative;z-index:2;padding-top:96px;padding-bottom:110px}
+.hero h1{font-size:clamp(38px,6vw,68px);max-width:14ch}
+.hero p.lead{font-size:19px;max-width:48ch;margin:22px 0 40px;color:#cfe0d6}
+.finder{background:#fff;color:var(--ink);border-radius:14px;padding:12px;display:grid;grid-template-columns:1.4fr 1fr 1fr auto;gap:10px;max-width:900px;box-shadow:0 24px 60px rgba(0,0,0,.25)}
+.finder label{display:flex;flex-direction:column;padding:8px 14px;border-radius:8px;background:var(--paper);font-size:12px;font-weight:600;color:var(--muted)}
+.finder input,.finder select{border:0;background:transparent;font:500 16px var(--sans);color:var(--ink);padding:4px 0;outline:none;width:100%}
+.finder .btn{justify-content:center;border-radius:8px}
+.hero-note{margin-top:22px;font-size:14px;color:#9fb8aa}
+
+/* SECTIONS */
+section{padding:96px 0}
+.sec-head{max-width:640px;margin-bottom:52px}
+.sec-head h2{font-size:clamp(30px,4vw,44px)}
+.sec-head p{color:var(--muted);margin-top:14px;font-size:18px}
+
+/* STEPS */
+.steps{display:grid;grid-template-columns:repeat(3,1fr);gap:0;border:1px solid var(--line);border-radius:16px;overflow:hidden;background:#fff}
+.step{padding:34px 30px;border-right:1px solid var(--line)}
+.step:last-child{border:0}
+.step img{height:150px;width:100%;object-fit:contain;margin-bottom:22px}
+.step h3{font-size:22px;margin-bottom:8px}
+.step p{color:var(--muted);font-size:15.5px}
+
+/* QUOTE */
+.promise{background:var(--ink);color:#fff;text-align:left}
+.promise .wrap{display:grid;grid-template-columns:1.3fr 1fr;gap:60px;align-items:center}
+.promise h2{font-size:clamp(32px,4.4vw,52px)}
+.promise p{color:#a9c0b4;font-size:18px;margin-bottom:28px}
+
+/* NUMBERS */
+.facts{display:grid;grid-template-columns:repeat(4,1fr);gap:20px 40px;border-top:2px solid var(--ink);padding-top:30px}
+.fact strong{display:block;font-family:var(--serif);font-size:clamp(38px,5vw,60px);color:var(--teal);line-height:1}
+.fact span{display:block;margin-top:10px;color:var(--muted);font-size:15px}
+.gallery{display:grid;grid-template-columns:2fr 1fr 1fr;gap:16px;margin-top:56px}
+.gallery img{width:100%;height:280px;object-fit:cover;border-radius:12px}
+.trust{margin-top:28px;display:flex;gap:14px;align-items:center;background:var(--mint);padding:20px 24px;border-radius:12px;color:var(--teal-d)}
+.trust i{font-size:26px}
+
+/* SPLIT */
+.split{display:grid;grid-template-columns:1fr 1fr;gap:72px;align-items:center}
+.split.flip .pic{order:-1}
+.tag{display:inline-block;font-size:14px;font-weight:600;color:var(--teal);background:var(--mint);padding:5px 14px;border-radius:6px;margin-bottom:18px}
+.tag.coral{color:#6e5608;background:#f1e6bd}
+.split h2{font-size:clamp(30px,4vw,44px);margin-bottom:16px}
+.split p.d{color:var(--muted);font-size:18px;margin-bottom:28px}
+.feat{list-style:none;margin-bottom:34px;border-top:1px solid var(--line)}
+.feat li{display:flex;gap:16px;padding:18px 0;border-bottom:1px solid var(--line)}
+.feat i{font-size:22px;color:var(--teal);margin-top:2px}
+.feat.c i{color:var(--coral)}
+.feat h4{font-size:17px;font-weight:600}
+.feat p{color:var(--muted);font-size:15px}
+.pic img{width:100%;border-radius:18px}
+.alt{background:#fff}
+
+/* REVIEWS */
+.reviews{display:grid;grid-template-columns:repeat(3,1fr);gap:28px}
+.rev{border-top:3px solid var(--teal);padding-top:22px}
+.rev p{font-family:var(--serif);font-size:19px;line-height:1.5;margin-bottom:22px}
+.who{display:flex;align-items:center;gap:12px}
+.who img{width:48px;height:48px;border-radius:50%;object-fit:cover}
+.who b{display:block;font-size:15px}
+.stars{color:#e8a317;font-size:13px}
+
+/* CONTACT */
+.contact{background:var(--teal-d);color:#fff}
+.contact .grid{display:grid;grid-template-columns:1fr 1.1fr;gap:64px}
+.contact h2{font-size:clamp(30px,4vw,44px);margin-bottom:14px}
+.contact p{color:#b3cbbf}
+.cinfo{margin-top:30px;display:grid;gap:14px}
+.cinfo div{display:flex;gap:12px;align-items:center}
+.cinfo i{color:var(--coral);font-size:20px}
+form.cform{background:#fff;color:var(--ink);padding:34px;border-radius:16px;display:grid;gap:16px}
+.cform label{font-size:14px;font-weight:600;display:grid;gap:6px}
+.cform input,.cform textarea{font:16px var(--sans);padding:12px 14px;border:1.5px solid var(--line);border-radius:8px;background:var(--paper);width:100%}
+.cform input:focus,.cform textarea:focus{border-color:var(--teal);outline:none;background:#fff}
+.cform textarea{min-height:110px;resize:vertical}
+.sent{display:none;color:var(--teal);font-weight:600}
+
+/* FOOTER */
+footer{background:var(--ink);color:#a9c0b4;padding:64px 0 0}
+.foot{display:grid;grid-template-columns:1.4fr repeat(3,1fr);gap:40px;padding-bottom:48px}
+footer .logo{color:#fff;margin-bottom:14px}
+footer p{font-size:14.5px;margin-bottom:6px}
+footer h4{color:#fff;font-size:15px;margin-bottom:14px}
+footer a{display:block;text-decoration:none;font-size:14.5px;margin-bottom:9px}
+footer a:hover{color:#fff}
+.social{display:flex;gap:16px;margin-top:16px;font-size:20px}
+.copy{border-top:1px solid #1d3a2c;padding:20px 0;font-size:13px;text-align:center}
+
+
+/* DASHBOARD */
+.dash{background:radial-gradient(900px 400px at 85% -10%,rgba(82,224,143,.16),transparent),#0a1912;border:1px solid #1f3d2e;border-radius:18px;color:#e6f1ea;overflow:hidden;box-shadow:0 30px 70px rgba(7,17,13,.35)}
+.dbar{display:flex;align-items:center;justify-content:space-between;padding:16px 24px;border-bottom:1px solid #1f3d2e}
+.dbar b{font-family:var(--serif);font-size:18px}
+.live{display:flex;align-items:center;gap:8px;font-size:13px;color:var(--glow)}
+.live::before{content:"";width:8px;height:8px;border-radius:50%;background:var(--glow);box-shadow:0 0 10px var(--glow)}
+.tiles{display:grid;grid-template-columns:repeat(4,1fr);gap:1px;background:#1f3d2e}
+.tile{background:#0a1912;padding:24px}
+.tile i{color:var(--coral);font-size:20px}
+.tile strong{display:block;font-family:var(--serif);font-size:38px;color:var(--glow);line-height:1.1;margin:10px 0 4px;text-shadow:0 0 22px rgba(82,224,143,.35)}
+.tile span{font-size:14px;color:var(--steel)}
+.dbody{display:grid;grid-template-columns:1.2fr 1fr;gap:1px;background:#1f3d2e}
+.dbody>div{background:#0a1912;padding:24px}
+.dbody h4{font-size:14px;font-weight:600;color:var(--steel);margin-bottom:16px}
+.chart{display:flex;align-items:flex-end;gap:12px;height:150px}
+.chart div{flex:1;background:linear-gradient(to top,#1f6b4a,var(--glow));border-radius:5px 5px 0 0;position:relative}
+.chart div.hi{background:linear-gradient(to top,#8a6d0f,var(--coral))}
+.chart em{position:absolute;bottom:-22px;left:0;right:0;text-align:center;font-style:normal;font-size:12px;color:var(--steel)}
+.appt{display:flex;align-items:center;gap:14px;padding:12px 0;border-bottom:1px solid #1f3d2e}
+.appt:last-child{border:0}
+.appt .t{font-weight:600;color:var(--coral);min-width:64px;font-size:14px}
+.appt b{display:block;font-size:15px}
+.appt small{color:var(--steel)}
+.appt .ok{margin-left:auto;font-size:12px;padding:4px 10px;border-radius:20px;background:rgba(82,224,143,.14);color:var(--glow)}
+.gallery{margin-top:28px}
+@media(max-width:960px){
+  .tiles{grid-template-columns:repeat(2,1fr)}
+  .dbody{grid-template-columns:1fr}
+  .links,.nav-btns{display:none}
+  .burger{display:block}
+  header.open .links,header.open .nav-btns{display:flex}
+  header.open .nav{height:auto;flex-wrap:wrap;padding:14px 0}
+  header.open .links{flex-direction:column;gap:10px;width:100%;order:3;padding-top:10px}
+  header.open .nav-btns{width:100%;order:4;padding:6px 0 10px}
+  .finder{grid-template-columns:1fr 1fr}
+  .finder .btn{grid-column:1/-1}
+  .steps{grid-template-columns:1fr}
+  .step{border-right:0;border-bottom:1px solid var(--line)}
+  .promise .wrap,.split,.contact .grid{grid-template-columns:1fr;gap:36px}
+  .split.flip .pic{order:0}
+  .facts{grid-template-columns:repeat(2,1fr)}
+  .gallery{grid-template-columns:1fr}
+  .gallery img{height:200px}
+  .reviews{grid-template-columns:1fr}
+  .foot{grid-template-columns:1fr 1fr}
+  section{padding:68px 0}
+}
+@media(max-width:560px){
+  .finder{grid-template-columns:1fr}
+  .foot{grid-template-columns:1fr}
+  .hero .wrap{padding-top:64px;padding-bottom:72px}
+}
+@media(prefers-reduced-motion:reduce){*{transition:none!important;scroll-behavior:auto!important}}
+</style>
+<link rel="stylesheet" href="mediconnect-theme.css">
+</head>
+<body>
+
+<header id="top">
+  <div class="wrap nav">
+    <a href="#top" class="logo"><i class="bi bi-heart-pulse-fill"></i>Medi<b>Connect</b></a>
+    <ul class="links">
+      <li><a href="#top" class="active">Home</a></li>
+      <li><a href="#patients">For patients</a></li>
+      <li><a href="#clinicians">For clinicians</a></li>
+      <li><a href="#contact">Contact us</a></li>
+    </ul>
+    <div class="nav-btns">
+      <a href="login.html" class="btn btn-line">Sign in</a>
+      <a href="login.html" class="btn btn-line">Admin</a>
+      <a href="register.html" class="btn btn-fill">Register</a>
+    </div>
+    <button class="burger" id="burger" aria-label="Open menu"><i class="bi bi-list"></i></button>
+  </div>
+</header>
+
+<main>
+<div class="hero">
+  <img class="bg" src="projectimages/banner1.jpg" alt="">
+  <div class="wrap">
+    <h1>Your doctor, at the hospital you trust.</h1>
+    <p class="lead">Compare doctors across hospitals and clinics, pick a time that suits you, and confirm in minutes.</p>
+    <form class="finder" onsubmit="event.preventDefault();location.href='register.html'">
+      <label>Doctor or specialty<input type="text" placeholder="e.g. Cardiologist"></label>
+      <label>Hospital<select><option>Any hospital</option><option>Hospital</option><option>Clinic</option></select></label>
+      <label>Date<input type="date"></label>
+      <button class="btn btn-coral" type="submit"><i class="bi bi-search"></i> Find doctors</button>
+    </form>
+    <p class="hero-note">Book any time of day. No queues, no phone calls.</p>
+  </div>
+</div>
+
+<section>
+  <div class="wrap">
+    <div class="sec-head">
+      <h2>Book an appointment in three steps</h2>
+      <p>Choose the doctor, choose the hospital, choose the time.</p>
+    </div>
+    <div class="steps">
+      <div class="step"><img src="projectimages/book.png" alt=""><h3>Book an appointment</h3><p>Choose a doctor, pick a hospital, select your time slot and confirm.</p></div>
+      <div class="step"><img src="projectimages/mid.png" alt=""><h3>Choose your hospital</h3><p>Browse doctors across multiple hospitals and pick the one you are most comfortable with.</p></div>
+      <div class="step"><img src="projectimages/nearyou.png" alt=""><h3>Find a doctor near you</h3><p>Filter by location, specialty or hospital to find trusted care close to home.</p></div>
+    </div>
+  </div>
+</section>
+
+<section class="promise">
+  <div class="wrap">
+    <h2>Your health, your choice.</h2>
+    <div>
+      <p>MediConnect makes it easy to find the right doctor at any hospital you trust. Search, book and manage all your appointments in one place.</p>
+      <a href="about.html" class="btn btn-coral">About MediConnect</a>
+    </div>
+  </div>
+</section>
+
+<section>
+  <div class="wrap">
+    <div class="sec-head"><h2>Your dashboard, at a glance</h2><p>See every booking, hospital and time slot in one place.</p></div>
+    <div class="dash">
+      <div class="dbar"><b>MediConnect dashboard</b><span class="live">Live</span></div>
+      <div class="tiles">
+        <div class="tile"><i class="bi bi-hospital"></i><strong>20+</strong><span>Hospitals and clinics</span></div>
+        <div class="tile"><i class="bi bi-people"></i><strong>10K+</strong><span>Patients on MediConnect</span></div>
+        <div class="tile"><i class="bi bi-stopwatch"></i><strong>5 min</strong><span>Average booking time</span></div>
+        <div class="tile"><i class="bi bi-shield-lock"></i><strong>98%</strong><span>Secure information</span></div>
+      </div>
+      <div class="dbody">
+        <div>
+          <h4>Bookings this week</h4>
+          <div class="chart" style="margin-bottom:34px">
+            <div style="height:45%"><em>Mon</em></div><div style="height:62%"><em>Tue</em></div><div style="height:50%"><em>Wed</em></div>
+            <div class="hi" style="height:90%"><em>Thu</em></div><div style="height:70%"><em>Fri</em></div><div style="height:38%"><em>Sat</em></div><div style="height:28%"><em>Sun</em></div>
+          </div>
+        </div>
+        <div>
+          <h4>Upcoming appointments</h4>
+          <div class="appt"><span class="t">09:30</span><div><b>Cardiology</b><small>City Hospital</small></div><span class="ok">Confirmed</span></div>
+          <div class="appt"><span class="t">11:00</span><div><b>General checkup</b><small>Green Valley Clinic</small></div><span class="ok">Confirmed</span></div>
+          <div class="appt"><span class="t">14:15</span><div><b>Dermatology</b><small>Himal Medical Centre</small></div><span class="ok">Confirmed</span></div>
+        </div>
+      </div>
+    </div>
+    <div class="gallery">
+      <img src="projectimages/boxbig.jpg" alt="">
+      <img src="projectimages/boxside.jpg" alt="">
+      <img src="projectimages/boxside2.jpg" alt="">
+    </div>
+  </div>
+</section>
+
+<section class="alt" id="patients">
+  <div class="wrap split">
+    <div>
+      <span class="tag">For patients</span>
+      <h2>Care that fits around your day</h2>
+      <p class="d">Book a doctor at any hospital you prefer, manage your appointments, and keep your health records in one safe place.</p>
+      <ul class="feat">
+        <li><i class="bi bi-calendar-check"></i><div><h4>Easy booking</h4><p>Find a doctor and book a slot at your preferred hospital in seconds.</p></div></li>
+        <li><i class="bi bi-hospital"></i><div><h4>Pick your hospital</h4><p>Choose from a wide range of hospitals and clinics you already trust.</p></div></li>
+        <li><i class="bi bi-shield-check"></i><div><h4>Secure records</h4><p>Your health data and booking history stay safe and private.</p></div></li>
+      </ul>
+      <div style="display:flex;gap:12px;flex-wrap:wrap">
+        <a href="register.html" class="btn btn-fill">Create an account</a>
+        <a href="about.html" class="btn btn-line">Learn more</a>
+      </div>
+    </div>
+    <div class="pic"><img src="projectimages/end.png" alt="Patient using MediConnect"></div>
+  </div>
+</section>
+
+<section id="clinicians">
+  <div class="wrap split flip">
+    <div>
+      <span class="tag coral">For clinicians</span>
+      <h2>Let patients find and book you</h2>
+      <p class="d">List yourself on MediConnect, manage your schedule and grow your practice without extra effort.</p>
+      <ul class="feat c">
+        <li><i class="bi bi-patch-check"></i><div><h4>Verified network</h4><p>Join a community of certified and trusted healthcare professionals.</p></div></li>
+        <li><i class="bi bi-laptop"></i><div><h4>Smart scheduling</h4><p>Manage your calendar and patient appointments from one dashboard.</p></div></li>
+        <li><i class="bi bi-graph-up-arrow"></i><div><h4>Grow your practice</h4><p>More patients discover you online and book without calling your clinic.</p></div></li>
+      </ul>
+      <div style="display:flex;gap:12px;flex-wrap:wrap">
+        <a href="register.html" class="btn btn-coral">Join the network</a>
+        <a href="about.html" class="btn btn-line">Learn more</a>
+      </div>
+    </div>
+    <div class="pic"><img src="projectimages/joinsus.png" alt="Clinician joining MediConnect"></div>
+  </div>
+</section>
+
+<section class="alt">
+  <div class="wrap">
+    <div class="sec-head"><h2>What patients are saying</h2></div>
+    <div class="reviews">
+      <div class="rev">
+        <p>I used to spend so much time calling clinics just to find a free slot. With MediConnect I pick the hospital I want and my appointment is confirmed in minutes.</p>
+        <div class="who"><img src="projectimages/r1.jpg" alt=""><div><b>Saira Thapa</b><span class="stars"><i class="bi bi-star-fill"></i><i class="bi bi-star-fill"></i><i class="bi bi-star-fill"></i><i class="bi bi-star-fill"></i><i class="bi bi-star"></i></span></div></div>
+      </div>
+      <div class="rev">
+        <p>Being able to choose the hospital is what I love most. I book directly with my doctor at his clinic, so no more showing up and finding he is unavailable.</p>
+        <div class="who"><img src="projectimages/r2.jpg" alt=""><div><b>Aryan Sharma</b><span class="stars"><i class="bi bi-star-fill"></i><i class="bi bi-star-fill"></i><i class="bi bi-star-fill"></i><i class="bi bi-star-fill"></i><i class="bi bi-star-half"></i></span></div></div>
+      </div>
+      <div class="rev">
+        <p>Booking a doctor used to feel like a chore. Now I search, pick a slot that fits my day and I am done. Going to the doctor is stress free.</p>
+        <div class="who"><img src="projectimages/r3.jpg" alt=""><div><b>Zoya Shrestha</b><span class="stars"><i class="bi bi-star-fill"></i><i class="bi bi-star-fill"></i><i class="bi bi-star-fill"></i><i class="bi bi-star-fill"></i><i class="bi bi-star-fill"></i></span></div></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="contact" id="contact">
+  <div class="wrap grid">
+    <div>
+      <h2>Questions about booking? Ask us.</h2>
+      <p>Tell us what you need and we will help you find the right doctor.</p>
+      <div class="cinfo">
+        <div><i class="bi bi-telephone-fill"></i>+977-9803454123</div>
+        <div><i class="bi bi-envelope-fill"></i>hello@mediconnect.com</div>
+      </div>
+    </div>
+    <form class="cform" id="cform">
+      <label>Full name<input type="text" required></label>
+      <label>Email<input type="email" required></label>
+      <label>Message<textarea required></textarea></label>
+      <button class="btn btn-fill" type="submit" style="justify-content:center">Send message</button>
+      <span class="sent" id="sent">Message sent. We will reply by email.</span>
+    </form>
+  </div>
+</section>
+</main>
+
+<footer>
+  <div class="wrap foot">
+    <div>
+      <a href="#top" class="logo"><i class="bi bi-heart-pulse-fill"></i>Medi<b>Connect</b></a>
+      <p>+977-9800000111</p>
+      <p>admin@mediconnect.com</p>
+      <div class="social"><i class="bi bi-facebook"></i><i class="bi bi-instagram"></i><i class="bi bi-linkedin"></i><i class="bi bi-youtube"></i></div>
+    </div>
+    <div><h4>Company</h4><a href="about.html">About us</a><a href="#contact">Contact us</a><a href="#">Terms of use</a></div>
+    <div><h4>Services</h4><a href="register.html">Appointment booking</a><a href="register.html">Find a doctor</a><a href="#">Ambulances</a></div>
+    <div><h4>Explore</h4><a href="#">Hospitals</a><a href="#">Clinics</a><a href="#">Doctors</a></div>
+  </div>
+  <div class="copy">Copyright &copy; 2026, MediConnect. All rights reserved.</div>
+</footer>
+
+<script>
+  var h=document.querySelector('header');
+  document.getElementById('burger').addEventListener('click',function(){h.classList.toggle('open')});
+  document.querySelectorAll('.links a').forEach(function(a){
+    a.addEventListener('click',function(){
+      document.querySelectorAll('.links a').forEach(function(x){x.classList.remove('active')});
+      a.classList.add('active'); h.classList.remove('open');
+    });
+  });
+  document.getElementById('cform').addEventListener('submit',function(e){
+    e.preventDefault(); document.getElementById('sent').style.display='block'; this.reset();
+  });
+</script>
+</body>
+</html>

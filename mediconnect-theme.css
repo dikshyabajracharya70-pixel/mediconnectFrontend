@@ -1,0 +1,538 @@
+:root {
+  color-scheme: dark;
+  --primary-gradient: linear-gradient(135deg, #090d19 0%, #21172b 58%, #502331 100%);
+  --accent-color: #dfbd70;
+  --accent-dark: #b17a49;
+  --brand: #c99e5c;
+  --brand2: #e4c87e;
+  --brand-glow: rgba(201, 158, 92, .18);
+  --sb-bg: #0b1120;
+  --sb-dark: #080c16;
+  --bg: #0a101c;
+  --surface: #121b2b;
+  --surface2: #1a2639;
+  --tx1: #f5f0e7;
+  --tx2: #c3c6cf;
+  --tx3: #98a1b2;
+  --ink: #f5f0e7;
+  --muted: #b8c0ce;
+  --teal: #c99e5c;
+  --teal-d: #21172b;
+  --mint: #86c9ae;
+  --steel: #8290a4;
+  --glow: #dfbd70;
+  --paper: #0a101c;
+  --coral: #dfbd70;
+  --line: rgba(223, 189, 112, .17);
+  --border: rgba(223, 189, 112, .13);
+  --border2: rgba(223, 189, 112, .24);
+  --sh-sm: 0 5px 18px rgba(0, 0, 0, .2);
+  --sh-md: 0 12px 32px rgba(0, 0, 0, .28);
+  --sh-lg: 0 24px 60px rgba(0, 0, 0, .36);
+}
+
+html {
+  color-scheme: dark;
+}
+
+body {
+  background:
+    radial-gradient(ellipse at 82% 8%, rgba(108, 40, 61, .26), transparent 38%),
+    radial-gradient(ellipse at 12% 72%, rgba(42, 63, 104, .2), transparent 42%),
+    linear-gradient(135deg, #090d19, #111a2b 58%, #241622) !important;
+  color: var(--tx1);
+}
+
+a {
+  color: var(--brand2);
+}
+
+header:not(#topnav),
+#topnav {
+  background: rgba(11, 17, 32, .96);
+  border-color: var(--line);
+}
+
+header:not(#topnav) .links a,
+header:not(#topnav) .logo,
+#topnav .navlinks li a,
+#topnav .logo {
+  color: var(--tx1);
+}
+
+header:not(#topnav) .links a:hover,
+header:not(#topnav) .links a.active,
+#topnav .navlinks li:hover a,
+#topnav .logo span {
+  color: var(--brand2);
+}
+
+#topnav .btn-signin {
+  border-color: var(--brand);
+  color: var(--brand2);
+}
+
+#topnav .btn-signin:hover,
+#topnav .btn-register,
+.btn-nxt,
+.btn-fill,
+.btn-primary,
+.btn-register,
+.btn-sub,
+.login-btn,
+.register-btn,
+.hero-cta {
+  background: linear-gradient(135deg, #d6b66e, #ad7549);
+  border-color: #d6b66e;
+  color: #17111a;
+}
+
+#topnav .btn-register:hover,
+.btn-nxt:not(.g):hover,
+.btn-sub:hover,
+.login-btn:hover,
+.register-btn:hover,
+.hero-cta:hover {
+  background: linear-gradient(135deg, #e6ca82, #c08b58);
+  border-color: #e6ca82;
+  color: #17111a;
+}
+
+.logo i,
+.logo span,
+.logo h3 span,
+.logo-text h3 span,
+.brand h1 span,
+.w-content h1 em,
+.hero-eyebrow,
+.hero-cta,
+.sidebar li.active i,
+.tb-icon,
+.tb-title-icon,
+.tb-date i,
+.tb-info i,
+.fg label i,
+.sec-head h2 i,
+.card-head h3 i,
+.tb-date i,
+.form-group label i,
+.form-switch,
+.plabel.active,
+.rtitle,
+.sdiv i {
+  color: var(--brand2);
+}
+
+.logo b {
+  color: #d98483;
+}
+
+.logo-icon,
+.prof-ava,
+.w-inner,
+.admin-ava,
+.tb-icon,
+.tb-title-icon {
+  background: linear-gradient(135deg, #7d3044, #c99e5c);
+}
+
+.page,
+.image-section,
+.welcome,
+#hero {
+  background:
+    radial-gradient(ellipse at 78% 18%, rgba(172, 91, 73, .32), transparent 42%),
+    linear-gradient(135deg, #0d1423, #21172b 62%, #512535) !important;
+  border-color: var(--line);
+}
+
+.image-section::before,
+.image-section::after {
+  background: rgba(223, 189, 112, .1);
+}
+
+.login-wrapper,
+.register-wrapper {
+  background: transparent;
+}
+
+#loginBox,
+#registerBox,
+.form-section,
+.card,
+.stat-card,
+.doc-card,
+.cal-widget,
+.doc-strip,
+.mbox,
+.steps,
+.step,
+.finder,
+.pinfo,
+.vital-box,
+.ritem,
+.search-results,
+.mhead,
+.admin-badge,
+.w-badge {
+  background-color: var(--surface);
+  border-color: var(--border);
+  color: var(--tx1);
+}
+
+#loginBox,
+#registerBox {
+  box-shadow: var(--sh-lg);
+}
+
+.form-header h1,
+.card-head h2,
+.card-head h3,
+.card-head p,
+.form-group label,
+.fg label,
+.form-options,
+.form-header p,
+.form-switch,
+.remember-me label,
+.checkbox-group label,
+.form-container,
+.login-wrapper,
+.register-wrapper,
+.card-body,
+.rv,
+.mbody,
+.ritem .rv,
+.step h3,
+.step p,
+.sec-head h2,
+.fact,
+.fact strong,
+.finder label {
+  color: var(--tx1);
+}
+
+.form-header p,
+.step p,
+.sec-head p,
+.fact p,
+.card-head p,
+.rtitle,
+.rl,
+.form-group label,
+.fg label,
+.form-options,
+.remember-me label,
+.checkbox-group label {
+  color: var(--tx2);
+}
+
+.form-divider,
+.card-head,
+.fnav,
+.mfoot,
+.sdiv,
+.fnav {
+  border-color: var(--line);
+}
+
+.form-divider,
+.form-container::-webkit-scrollbar-thumb {
+  background: var(--surface2);
+}
+
+.form-input,
+.fg input,
+.fg select,
+.fg textarea,
+.form-control,
+.search-input,
+.search-bar,
+.report-filter-bar select,
+.report-filter-bar input,
+input,
+select,
+textarea {
+  background: var(--surface2);
+  border-color: var(--border2);
+  color: var(--tx1);
+}
+
+.form-input::placeholder,
+.fg input::placeholder,
+.fg textarea::placeholder,
+input::placeholder,
+textarea::placeholder {
+  color: var(--tx3);
+}
+
+.form-input:focus,
+.fg input:focus,
+.fg select:focus,
+.fg textarea:focus,
+.form-control:focus,
+.search-input:focus,
+.search-bar:focus,
+.report-filter-bar select:focus,
+.report-filter-bar input:focus {
+  background: #202c41;
+  border-color: var(--brand2);
+  box-shadow: 0 0 0 3px var(--brand-glow);
+}
+
+.form-input.error {
+  background: rgba(127, 29, 29, .22);
+}
+
+.chip,
+.btn-back,
+.btn-edit,
+.time-tag,
+.tb-date,
+.tb-chip,
+.pinfo,
+.vital-box,
+.ritem {
+  background: var(--surface2);
+  border-color: var(--border);
+  color: var(--tx2);
+}
+
+.chip.on,
+.chip:hover,
+.ht-r,
+.ht-b,
+.ht-g,
+.ht-a,
+.ht-x,
+.rt-t,
+.rt-p {
+  background: rgba(201, 158, 92, .14);
+  border-color: var(--border2);
+  color: var(--brand2);
+}
+
+.btn-line,
+.btn-back:hover,
+.btn-edit:hover,
+.view-pat-btn,
+.chip:hover,
+.chip.on {
+  color: var(--brand2);
+}
+
+.btn-back,
+.btn-edit {
+  border: 1px solid var(--border2);
+}
+
+.sidebar {
+  background: linear-gradient(180deg, #0b1120, #111725 72%, #241622);
+}
+
+.sidebar::before {
+  background: radial-gradient(circle, rgba(201, 158, 92, .16) 0%, transparent 65%);
+}
+
+.sidebar li.active,
+.sb-nav li.active {
+  background: rgba(201, 158, 92, .16);
+}
+
+.sidebar li.active::before,
+.sb-nav li.active::before {
+  background: linear-gradient(180deg, #e6ca82, #9e4b54);
+}
+
+.main,
+.content {
+  background-color: transparent;
+}
+
+.top-bar {
+  background: rgba(18, 27, 43, .96);
+  border-color: var(--border);
+  box-shadow: 0 4px 18px rgba(0, 0, 0, .18);
+}
+
+.welcome {
+  border: 1px solid var(--line);
+}
+
+.w-g1,
+.w-g2 {
+  background: radial-gradient(circle, rgba(201, 158, 92, .16) 0%, transparent 65%);
+}
+
+.w-content p,
+.prof-txt small,
+.nav-label,
+.sb-footer li {
+  color: rgba(236, 232, 223, .62);
+}
+
+.stat-card,
+.card,
+.doc-card,
+.cal-widget,
+.doc-strip,
+.search-results,
+.mbox {
+  border: 1px solid var(--border);
+  box-shadow: var(--sh-sm);
+}
+
+.stat-card p,
+.doc-card p,
+.appt-meta small,
+.pat-meta small,
+.prof-txt small,
+.rl,
+.tb-info span {
+  color: var(--tx3);
+}
+
+.pinfo,
+.vital-box,
+.ritem,
+.data-table th {
+  background: var(--surface2);
+}
+
+.data-table th,
+.data-table td,
+.data-table tr:hover td {
+  color: var(--tx2);
+  border-color: var(--border);
+}
+
+.data-table tr:hover td,
+.sr-item:hover,
+.appt-row:hover,
+.req-row:hover {
+  background: rgba(223, 189, 112, .07);
+}
+
+.moverlay {
+  background: rgba(4, 7, 14, .78);
+}
+
+.mhead {
+  background: linear-gradient(135deg, #111827, #512535);
+}
+
+.mhead h2,
+.mhead h2 i {
+  color: var(--brand2);
+}
+
+.promise,
+.contact {
+  background:
+    radial-gradient(ellipse at 82% 10%, rgba(108, 40, 61, .22), transparent 40%),
+    linear-gradient(135deg, #0d1423, #21172b 62%, #241622);
+  color: var(--tx1);
+}
+
+.alt,
+.alt-bg {
+  background: var(--surface);
+}
+
+.contact form.cform {
+  background: var(--surface);
+  color: var(--tx1);
+}
+
+.contact .cform input:focus,
+.contact .cform textarea:focus {
+  background: #202c41;
+  border-color: var(--brand2);
+}
+
+footer:not(.sitefooter) {
+  background: #080c16;
+  color: var(--tx2);
+}
+
+.dash {
+  background:
+    radial-gradient(ellipse at 82% 8%, rgba(108, 40, 61, .26), transparent 38%),
+    linear-gradient(135deg, #0d1423, #111a2b 62%, #241622);
+  border-color: var(--border);
+  color: var(--tx1);
+}
+
+.tiles,
+.dbody {
+  background: var(--border2);
+}
+
+.tile,
+.dbody > div {
+  background: var(--surface);
+}
+
+.chart div {
+  background: linear-gradient(to top, #7d3044, var(--brand2));
+}
+
+.chart div.hi {
+  background: linear-gradient(to top, #512535, var(--coral));
+}
+
+.appt {
+  border-color: var(--border);
+}
+
+.section-wrap h2,
+.section-wrap .lead {
+  color: var(--tx1);
+}
+
+.section-wrap .lead,
+.step p,
+.split p.d,
+.feat p {
+  color: var(--tx2);
+}
+
+.section-tag {
+  color: var(--brand2);
+}
+
+.side-photo {
+  background: var(--surface2);
+}
+
+.sitefooter {
+  background: linear-gradient(135deg, #0b1120, #21172b, #080c16);
+}
+
+.copyright {
+  background: #080c16;
+  border-top: 1px solid var(--border);
+}
+
+.hero .hero-cta,
+#hero .hero-cta,
+.finder .btn {
+  color: #17111a;
+}
+
+.status-pill,
+.pill,
+.sp {
+  border-color: var(--border);
+}
+
+:focus-visible {
+  outline: 2px solid var(--brand2);
+  outline-offset: 3px;
+}
+
+@media (max-width: 700px) {
+  #topnav {
+    background: #0b1120;
+  }
+}

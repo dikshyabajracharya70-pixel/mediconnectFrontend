@@ -3,10 +3,10 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>CAREVO — Doctor Dashboard</title>
+<title>MediConnect — Doctor Dashboard</title>
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.css">
 <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
-<script src="js/carevo-api.js"></script>
+<script src="js/mediconnect-api.js?v=20261222-medication-permissions"></script>
 <style>
 :root{
   --sb-bg:#023859;--sb-dark:#012d47;--sb-border:rgba(255,255,255,.08);
@@ -126,6 +126,7 @@ section{margin-bottom:64px;scroll-margin-top:90px;}
 .sp-confirmed{background:rgba(5,150,105,.1);color:var(--mint);}
 .sp-completed{background:rgba(14,165,233,.1);color:var(--sky);}
 .sp-cancelled{background:rgba(220,38,38,.1);color:var(--danger);}
+.sp-rejected{background:rgba(220,38,38,.1);color:var(--danger);}
 .cal-widget{background:var(--surface);border-radius:var(--rm);border:1px solid var(--border);box-shadow:var(--sh-sm);padding:22px;}
 .cal-head{display:flex;justify-content:space-between;align-items:center;margin-bottom:18px;}
 .cal-head h4{font-size:16px;font-weight:700;}
@@ -143,12 +144,6 @@ section{margin-bottom:64px;scroll-margin-top:90px;}
 .req-row:last-child{border-bottom:none;}
 .req-row:hover{background:var(--surface2);}
 .badge-danger{display:inline-flex;align-items:center;padding:5px 14px;border-radius:99px;font-size:12.5px;font-weight:700;background:rgba(220,38,38,.1);color:var(--danger);}
-.row-acts{display:flex;gap:7px;flex-shrink:0;margin-left:4px;}
-.act-btn{width:32px;height:32px;border-radius:8px;border:none;cursor:pointer;display:flex;align-items:center;justify-content:center;font-size:14px;transition:transform .18s cubic-bezier(.34,1.56,.64,1),background .15s;}
-.act-btn.ok{background:rgba(5,150,105,.1);color:var(--mint);}
-.act-btn.no{background:rgba(220,38,38,.1);color:var(--danger);}
-.act-btn.ok:hover{background:var(--mint);color:#fff;transform:scale(1.18);}
-.act-btn.no:hover{background:var(--danger);color:#fff;transform:scale(1.18);}
 .p2col{display:grid;grid-template-columns:1fr 1fr;gap:13px;}
 .p3col{display:grid;grid-template-columns:1fr 1fr 1fr;gap:13px;}
 .pinfo{background:#f8fafc;border-radius:9px;padding:11px 13px;}
@@ -248,6 +243,8 @@ section{margin-bottom:64px;scroll-margin-top:90px;}
 .det-item label{display:flex;align-items:center;gap:5px;font-size:10px;font-weight:600;letter-spacing:.5px;text-transform:uppercase;color:var(--tx3);margin-bottom:4px;}
 .det-item p{font-size:13px;font-weight:500;padding:8px 11px;background:var(--surface2);border-radius:var(--r);border-left:3px solid var(--brand);}
 .det-item.full{grid-column:span 2;}
+#doctorMedicationModal .det-item input,#doctorMedicationModal .det-item select,#doctorMedicationModal .det-item textarea{width:100%;padding:9px 11px;border:1.5px solid var(--border2);border-radius:var(--r);font:13px 'Poppins',sans-serif;color:var(--tx1);background:#fff;}
+#doctorMedicationModal .det-item textarea{min-height:76px;resize:vertical;}
 
 /* Patient profile top strip */
 .pat-profile-top{display:flex;align-items:center;gap:18px;margin-bottom:20px;padding:18px 20px;background:linear-gradient(135deg,#012d47,#023859);border-radius:var(--rm);position:relative;overflow:hidden;}
@@ -315,13 +312,14 @@ section{margin-bottom:64px;scroll-margin-top:90px;}
 .print-header h2{font-size:22px;font-weight:800;}
 .print-header p{font-size:13px;color:#666;margin-top:4px;}
 </style>
+<link rel="stylesheet" href="mediconnect-theme.css">
 </head>
 <body>
 <div class="dash">
 <aside class="sidebar">
   <div class="logo">
     <div class="logo-icon"><i class="bi bi-heart-pulse-fill"></i></div>
-    <div class="logo-text"><h3>CARE<span>VO</span></h3><span class="logo-sub">Doctor Portal</span></div>
+    <div class="logo-text"><h3>Medi<span>Connect</span></h3><span class="logo-sub">Doctor Portal</span></div>
   </div>
   <div class="sb-sep"></div>
   <div class="profile">
@@ -346,7 +344,7 @@ section{margin-bottom:64px;scroll-margin-top:90px;}
   <div class="top-bar">
     <div class="tb-title">
       <div class="tb-title-icon"><i class="bi bi-heart-pulse-fill"></i></div>
-      <div class="tb-title-text"><strong>CAREVO</strong><span id="tbSub">Doctor Dashboard</span></div>
+      <div class="tb-title-text"><strong>MediConnect</strong><span id="tbSub">Doctor Dashboard</span></div>
     </div>
     <div class="tb-right">
       <div class="tb-date"><i class="bi bi-calendar3"></i><span id="tdate">—</span></div>
@@ -421,6 +419,25 @@ section{margin-bottom:64px;scroll-margin-top:90px;}
           <div class="cal-days" id="calDays"></div>
         </div>
       </div>
+      <div class="card" style="margin-top:16px;">
+        <div class="card-head">
+          <h3><i class="bi bi-calendar2-week"></i>My Working Schedule &amp; Capacity</h3>
+          <input type="date" id="doctorScheduleDate" onchange="loadOwnSchedule()" style="padding:8px 11px;border:1.5px solid var(--border2);border-radius:9px;font-family:Poppins,sans-serif;">
+        </div>
+        <div style="padding:16px 20px;">
+          <div style="font-size:13px;color:var(--tx2);margin-bottom:12px;">Selected day: <strong id="doctorScheduleCapacity">—</strong></div>
+          <div style="overflow-x:auto;margin-bottom:16px;">
+            <table style="width:100%;border-collapse:collapse;min-width:500px;">
+              <thead><tr style="text-align:left;color:var(--tx3);font-size:11px;"><th style="padding:8px;">Day</th><th>Availability</th><th>Hours / break</th><th>Duration</th><th>Daily max</th></tr></thead>
+              <tbody id="doctorWeeklySchedule"><tr><td colspan="5" style="padding:12px;">Loading schedule…</td></tr></tbody>
+            </table>
+          </div>
+          <h4 style="font-size:14px;margin-bottom:8px;">Selected day sessions</h4>
+          <div id="doctorDaySlots" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:7px;margin-bottom:14px;"></div>
+          <h4 style="font-size:14px;margin-bottom:8px;">Appointments for selected day</h4>
+          <div id="doctorDayAppointments"></div>
+        </div>
+      </div>
     </section>
 
     <!-- JOIN REQUESTS -->
@@ -435,7 +452,7 @@ section{margin-bottom:64px;scroll-margin-top:90px;}
     <!-- ══════════════ REPORTS ══════════════ -->
     <section id="reports">
       <div class="print-header">
-        <h2>CAREVO — Practice Report</h2>
+        <h2>MediConnect — Practice Report</h2>
         <p id="printMeta">Generated by Dr. — &nbsp;|&nbsp; Printed on —</p>
       </div>
       <div class="sec-head no-print">
@@ -622,7 +639,7 @@ section{margin-bottom:64px;scroll-margin-top:90px;}
         <div class="set-body">
           <div class="form-group-row">
             <div class="form-group"><label>Max Patients Per Day</label><input type="number" id="setMaxDay" placeholder="20" min="1" max="100"></div>
-            <div class="form-group"><label>Max Patients Per Hour</label><input type="number" id="setMaxHour" placeholder="3" min="1" max="20"></div>
+            <div class="form-group"><label>Max Patients Per Time Slot</label><input type="number" id="setMaxHour" placeholder="1" min="1" max="100"></div>
           </div>
           <button class="btn btn-primary" style="margin-top:16px;" onclick="saveSlotLimits()"><i class="bi bi-check-circle"></i> Save Slot Settings</button>
         </div>
@@ -650,6 +667,28 @@ section{margin-bottom:64px;scroll-margin-top:90px;}
   </div>
 </div>
 
+<div id="doctorMedicationModal" class="modal" style="z-index:1200;">
+  <div class="modal-box">
+    <div class="mhead">
+      <h2><i class="bi bi-capsule"></i> <span id="doctorMedicationTitle">Suggest Medication</span></h2>
+      <button class="mclose" onclick="closeDoctorMedicationForm()"><i class="bi bi-x-lg"></i></button>
+    </div>
+    <div class="mbody">
+      <div class="det-grid">
+        <div class="det-item full"><label>Medication Name *</label><input id="doctorMedName" maxlength="150" class="form-control" placeholder="e.g. Metformin"></div>
+        <div class="det-item"><label>Dosage</label><input id="doctorMedDosage" maxlength="100" class="form-control" placeholder="e.g. 500 mg"></div>
+        <div class="det-item"><label>Frequency</label><input id="doctorMedFrequency" maxlength="100" class="form-control" placeholder="e.g. Twice daily"></div>
+        <div class="det-item"><label>Route</label><input id="doctorMedRoute" maxlength="50" class="form-control" placeholder="e.g. Oral"></div>
+        <div class="det-item"><label>Status</label><select id="doctorMedStatus" class="form-control"><option value="active">Active</option><option value="completed">Completed</option><option value="discontinued">Discontinued</option></select></div>
+        <div class="det-item"><label>Start Date</label><input id="doctorMedStart" type="date" class="form-control"></div>
+        <div class="det-item"><label>End Date</label><input id="doctorMedEnd" type="date" class="form-control"></div>
+        <div class="det-item full"><label>Notes / Instructions</label><textarea id="doctorMedNotes" class="form-control" placeholder="Instructions, side effects, or reason"></textarea></div>
+      </div>
+      <button class="btn btn-primary" style="margin-top:18px;" onclick="saveDoctorMedication()"><i class="bi bi-check-circle"></i> Save Medication</button>
+    </div>
+  </div>
+</div>
+
 <script>
 (function tick(){var el=document.getElementById('clk');if(el) el.textContent=new Date().toLocaleTimeString('en-US',{hour:'2-digit',minute:'2-digit'});setTimeout(tick,1000);})();
 (function(){var d=new Date(),dy=['Sun','Mon','Tue','Wed','Thu','Fri','Sat'],mn=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];var el=document.getElementById('tdate');if(el) el.textContent=dy[d.getDay()]+', '+mn[d.getMonth()]+' '+String(d.getDate()).padStart(2,'0')+' '+d.getFullYear();})();
@@ -668,6 +707,12 @@ function formatFee(val){
 var CURRENT_DOC={};
 var ALL_APPTS=[];
 var avaBgs=['linear-gradient(135deg,#0891B2,#06B6D4)','linear-gradient(135deg,#059669,#10B981)','linear-gradient(135deg,#7C3AED,#8B5CF6)','linear-gradient(135deg,#0EA5E9,#38BDF8)','linear-gradient(135deg,#D97706,#F59E0B)','linear-gradient(135deg,#DC2626,#F87171)'];
+var CURRENT_MEDICATION_APPOINTMENT_ID=null;
+var CURRENT_PATIENT_APPT=null;
+var CURRENT_MEDICATIONS=[];
+var CURRENT_DOCTOR_ID=0;
+var PATIENT_MODAL_REQUEST=0;
+try{CURRENT_DOCTOR_ID=Number((JSON.parse(sessionStorage.getItem('mediconnectUser')||'{}')).user_id)||0;}catch(e){}
 
 function populate(D){
   if(!D||!D.name) return;
@@ -736,24 +781,67 @@ function renderAppointments(appointments){
       +'<div class="pat-ava" style="background:'+avaBgs[i%avaBgs.length]+';" onclick="openPatientModal('+JSON.stringify(a).replace(/"/g,'&quot;')+')" title="View patient details">'+ini+'</div>'
       +'<div class="pat-meta"><strong onclick="openPatientModal('+JSON.stringify(a).replace(/"/g,'&quot;')+')">'+pname+'</strong><small>'+(a.reason||'Consultation')+(a.appt_date?' · '+a.appt_date:'')+(a.age?' · '+a.age+' yrs':'')+'</small></div>'
       +(a.appt_time?'<span class="time-tag">'+a.appt_time+'</span>':'')
-      +'<span class="status-pill sp-'+st+'" id="spill-'+a.id+'">'+st+'</span>'
-      +(st==='pending'?'<div class="row-acts"><button class="act-btn ok" onclick="updateAppt('+a.id+',\'confirmed\')" title="Confirm"><i class="bi bi-check-lg"></i></button><button class="act-btn no" onclick="updateAppt('+a.id+',\'cancelled\')" title="Reject"><i class="bi bi-x-lg"></i></button></div>'
-        :(st==='confirmed'?'<div class="row-acts"><button class="act-btn ok" onclick="updateAppt('+a.id+',\'completed\')" title="Mark Complete" style="background:rgba(14,165,233,.1);color:var(--sky);"><i class="bi bi-check2-all"></i></button></div>':''))
+      +'<span class="status-pill sp-'+st+'" id="spill-'+a.id+'">'+(st==='confirmed'?'Approved':st)+'</span>'
       +'</div>';
   }).join('');
   renderReqs(pending);
   buildReport();
-}
-
-async function updateAppt(apptId,newStatus){
-  var label=newStatus==='confirmed'?'Confirm':newStatus==='cancelled'?'Reject':'Mark Complete';
-  if(!confirm(label+' this appointment?')) return;
-  var user=JSON.parse(sessionStorage.getItem('carevoUser')||'{}');
-  try{var res=await fetch('http://localhost/carevoBackend/api/appointments/appointments-update.php',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({user_id:user.user_id,appointment_id:apptId,status:newStatus})});var data=await res.json();if(data.status==='success'){showToast('Appointment '+newStatus);loadAppointments(user.user_id);}else showToast(data.message||'Update failed','err');}catch(e){showToast('Network error','err');}
+  renderDoctorDayAppointments();
 }
 
 async function loadAppointments(userId){
-  try{var res=await fetch('http://localhost/carevoBackend/api/appointments/get.php?user_id='+userId);var data=await res.json();if(data.status==='success') renderAppointments(data.data.appointments||[]);}catch(e){console.error('Appointments load error:',e);}
+  try{var res=await mediconnectFetch(`${window.MEDICONNECT_API_BASE}/appointments/get.php?user_id=${userId}`);var data=await res.json();if(data.status==='success') renderAppointments(data.data.appointments||[]);}catch(e){console.error('Appointments load error:',e);}
+}
+
+function localScheduleDate(date){return date.getFullYear()+'-'+String(date.getMonth()+1).padStart(2,'0')+'-'+String(date.getDate()).padStart(2,'0');}
+function renderDoctorDayAppointments(){
+  var date=document.getElementById('doctorScheduleDate')?.value;
+  var box=document.getElementById('doctorDayAppointments');
+  if(!box||!date)return;
+  var day=ALL_APPTS.filter(function(a){return a.appt_date===date;});
+  if(!day.length){box.innerHTML='<div style="padding:14px;color:var(--tx3);">No appointments for this date.</div>';return;}
+  box.innerHTML=day.map(function(a){
+    var status=(a.status||'pending').toLowerCase();
+    return '<div style="display:flex;align-items:center;gap:12px;padding:10px 12px;border-bottom:1px solid var(--border);">'
+      +'<strong>'+a.appt_time+'</strong><span style="flex:1;">'+(a.patient_name||'Patient')+' · '+(a.reason||'Consultation')+'</span>'
+      +'<span class="status-pill sp-'+status+'">'+(status==='confirmed'?'Approved':status)+'</span></div>';
+  }).join('');
+}
+async function loadOwnSchedule(){
+  var user={};try{user=JSON.parse(sessionStorage.getItem('mediconnectUser')||'{}');}catch(e){}
+  if(!user.user_id)return;
+  var date=document.getElementById('doctorScheduleDate').value||localScheduleDate(new Date());
+  document.getElementById('doctorScheduleDate').value=date;
+  renderDoctorDayAppointments();
+  try{
+    var response=await mediconnectFetch(`${window.MEDICONNECT_API_BASE}/slots/schedule.php?doctor_id=${user.user_id}&date=${encodeURIComponent(date)}`);
+    var result=await response.json();
+    if(result.status!=='success')throw new Error(result.message||'Unable to load schedule.');
+    var data=result.data,days=['Sunday','Monday','Tuesday','Wednesday','Thursday','Friday','Saturday'],weekly={};
+    (data.weekly||[]).forEach(function(row){weekly[Number(row.weekday)]=row;});
+    document.getElementById('doctorWeeklySchedule').innerHTML=days.map(function(day,index){
+      var row=weekly[index],time=row&&Number(row.is_available)
+        ?String(row.start_time).slice(0,5)+'–'+String(row.end_time).slice(0,5)+(row.break_start?' · Break '+String(row.break_start).slice(0,5)+'–'+String(row.break_end).slice(0,5):'')
+        :'—';
+      return '<tr style="border-top:1px solid var(--border);"><td style="padding:9px;">'+day+'</td>'
+        +'<td>'+((row&&Number(row.is_available))?'Available':'Unavailable')+'</td><td>'+time+'</td>'
+        +'<td>'+(row&&Number(row.is_available)?row.slot_duration_minutes+' min':'—')+'</td>'
+        +'<td>'+(row&&Number(row.is_available)?row.max_per_day:'—')+'</td></tr>';
+    }).join('');
+    var config=data.schedule;
+    document.getElementById('doctorScheduleCapacity').textContent=config&&Number(config.is_available)
+      ?data.booked_day+' booked · '+data.remaining_day+' remaining of '+config.max_per_day
+      :'Unavailable on this date';
+    var slotBox=document.getElementById('doctorDaySlots'),slots=data.slots||[];
+    slotBox.innerHTML=slots.length?slots.map(function(slot){
+      var color=slot.available?'#059669':'#DC2626';
+      return '<div style="padding:9px 10px;border-radius:8px;background:'+color+'12;color:'+color+';font-size:12px;font-weight:600;">'
+        +slot.time+'–'+slot.end_time+' · '+slot.booked+'/'+slot.capacity+'</div>';
+    }).join(''):'<div style="color:var(--tx3);">No available sessions configured.</div>';
+  }catch(error){
+    document.getElementById('doctorWeeklySchedule').innerHTML='<tr><td colspan="5" style="padding:12px;color:var(--danger);">'+error.message+'</td></tr>';
+    document.getElementById('doctorDaySlots').textContent='Schedule unavailable.';
+  }
 }
 
 var reqs=[];
@@ -766,13 +854,15 @@ function renderReqs(pendingAppts){
   b.innerHTML=reqs.map(function(a,i){
     var pname=a.patient_name||'Patient';
     var details=[a.reason,a.appt_date,a.appt_time,a.age?a.age+' yrs':null,a.gender,a.blood_group].filter(Boolean).join(' · ');
-    return '<div class="req-row" id="reqrow-'+a.id+'"><div style="display:flex;align-items:center;gap:13px;flex:1"><div class="pat-ava" style="background:'+avaBgs[i%avaBgs.length]+';font-size:15px;font-weight:700;" onclick="openPatientModal('+JSON.stringify(a).replace(/"/g,'&quot;')+')" title="View patient">'+pname.charAt(0)+'</div><div class="pat-meta"><strong onclick="openPatientModal('+JSON.stringify(a).replace(/"/g,'&quot;')+')">'+pname+'</strong><small>'+details+'</small></div></div><div class="row-acts"><button class="act-btn ok" onclick="updateAppt('+a.id+',\'confirmed\')"><i class="bi bi-check-lg"></i></button><button class="act-btn no" onclick="updateAppt('+a.id+',\'cancelled\')"><i class="bi bi-x-lg"></i></button></div></div>';
+    return '<div class="req-row" id="reqrow-'+a.id+'"><div style="display:flex;align-items:center;gap:13px;flex:1"><div class="pat-ava" style="background:'+avaBgs[i%avaBgs.length]+';font-size:15px;font-weight:700;" onclick="openPatientModal('+JSON.stringify(a).replace(/"/g,'&quot;')+')" title="View patient">'+pname.charAt(0)+'</div><div class="pat-meta"><strong onclick="openPatientModal('+JSON.stringify(a).replace(/"/g,'&quot;')+')">'+pname+'</strong><small>'+details+'</small></div></div><span class="status-pill sp-pending">Pending</span></div>';
   }).join('');
 }
 
 // ══════════ PATIENT DETAIL MODAL ══════════
 async function openPatientModal(appt){
   if(typeof appt==='string') try{appt=JSON.parse(appt);}catch(e){}
+  var modalRequest=++PATIENT_MODAL_REQUEST;
+  CURRENT_PATIENT_APPT=appt;
   var modal=document.getElementById('patModal');
   var body=document.getElementById('patModalBody');
   set('patModalTitle','Patient: '+(appt.patient_name||'Unknown'));
@@ -787,23 +877,15 @@ async function openPatientModal(appt){
 
   // ── Fetch full patient profile ──
   var pat={};
-  // Your appointment API returns no patient_id — try every possible key
-  var pid = appt.patient_id||appt.user_id||appt.patient_user_id||appt.pid||appt.p_id;
-  // Use appointment's own "id" to fetch patient profile as fallback
   var apptId = appt.id||appt.appointment_id;
+  CURRENT_MEDICATION_APPOINTMENT_ID=apptId||null;
 
-  // Try fetching by patient_id first, then by appointment_id as fallback
   var fetchUrls = [];
-  if(pid) fetchUrls.push('http://localhost/carevoBackend/api/patient/get-profile.php?user_id='+pid);
-  if(apptId) fetchUrls.push('http://localhost/carevoBackend/api/patient/get-profile.php?appointment_id='+apptId);
-  // Also try fetching by patient name
-  if(appt.patient_name) fetchUrls.push('http://localhost/carevoBackend/api/patient/get-profile.php?name='+encodeURIComponent(appt.patient_name));
-  // Also try a dedicated appointment-based patient lookup endpoint
-  if(apptId) fetchUrls.push('http://localhost/carevoBackend/api/appointments/get-patient.php?appointment_id='+apptId);
+  if(apptId) fetchUrls.push(`${window.MEDICONNECT_API_BASE}/patient/get-profile.php?appointment_id=${apptId}`);
 
   for(var fi=0;fi<fetchUrls.length;fi++){
     try{
-      var res=await fetch(fetchUrls[fi]);
+      var res=await mediconnectFetch(fetchUrls[fi]);
       var raw=await res.json();
       var extracted={};
       if(raw.status==='success'||raw.success||raw.status===200){
@@ -822,6 +904,16 @@ async function openPatientModal(appt){
     }catch(e){}
   }
 
+  var medicationHistory=[];
+  if(apptId){
+    try{
+      var medsRaw=await mediconnectGetMedicationHistory(apptId);
+      if(medsRaw.status==='success') medicationHistory=medsRaw.data.medications||[];
+    }catch(e){console.error('Medication history load error:',e);}
+  }
+  if(modalRequest!==PATIENT_MODAL_REQUEST) return;
+  CURRENT_MEDICATIONS=medicationHistory;
+
   // Merge: appointment data first, then profile data on top (profile wins)
   var merged = Object.assign({}, appt, pat);
   if(!merged.name && appt.patient_name) merged.name = appt.patient_name;
@@ -833,11 +925,11 @@ async function openPatientModal(appt){
     return a.patient_name===appt.patient_name;
   });
 
-  body.innerHTML=buildPatientModalHTML(merged, pat, bg, ini, pastAppts, appt);
+  body.innerHTML=buildPatientModalHTML(merged, pat, bg, ini, pastAppts, appt, medicationHistory);
   switchPatTab('tab-profile');
 }
 
-function buildPatientModalHTML(merged, pat, bg, ini, pastAppts, appt){
+function buildPatientModalHTML(merged, pat, bg, ini, pastAppts, appt, medicationHistory){
   // merged = appt + profile fields merged; pat = raw profile API; appt = original appointment
   appt = appt || {};
 
@@ -897,7 +989,7 @@ function buildPatientModalHTML(merged, pat, bg, ini, pastAppts, appt){
   if(pastAppts&&pastAppts.length){
     pastHTML=pastAppts.map(function(a,i){
       var st=(a.status||'pending').toLowerCase();
-      var stCol=st==='completed'?'var(--sky)':st==='confirmed'?'var(--mint)':st==='cancelled'?'var(--danger)':'var(--amber)';
+      var stCol=st==='completed'?'var(--sky)':st==='confirmed'?'var(--mint)':(st==='cancelled'||st==='rejected')?'var(--danger)':'var(--amber)';
       return '<div class="past-appt-row">'
         +'<div style="width:34px;height:34px;border-radius:9px;background:'+avaBgs[i%avaBgs.length]+';display:flex;align-items:center;justify-content:center;color:#fff;font-size:14px;font-weight:700;flex-shrink:0;">'+(i+1)+'</div>'
         +'<div style="flex:1;min-width:0;"><strong style="font-size:13.5px;font-weight:600;display:block;">'+(a.reason||'Consultation')+'</strong>'
@@ -908,6 +1000,42 @@ function buildPatientModalHTML(merged, pat, bg, ini, pastAppts, appt){
   } else {
     pastHTML='<div style="padding:20px;text-align:center;color:var(--tx3);font-size:13px;"><i class="bi bi-calendar-x" style="font-size:22px;display:block;margin-bottom:8px;"></i>No past appointments on record</div>';
   }
+
+  function medEscape(value){
+    return String(value||'').replace(/[&<>"']/g,function(ch){
+      return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#039;'}[ch];
+    });
+  }
+
+  var medicationHistoryHTML='';
+  if(medicationHistory&&medicationHistory.length){
+    medicationHistoryHTML=medicationHistory.map(function(m){
+      var st=(m.status||'active').toLowerCase();
+      var stCol=st==='active'?'var(--mint)':st==='completed'?'var(--sky)':'var(--danger)';
+      var period=[m.start_date,m.end_date].filter(Boolean).join(' to ');
+      var details=[m.dosage,m.frequency,m.route].filter(Boolean).join(' · ');
+      var canEdit=Number(m.created_by)===CURRENT_DOCTOR_ID;
+      var prescriber=Number(m.created_by)===Number(m.patient_id)
+        ?'Patient-reported (existing record)'
+        :(m.prescribing_doctor||'Prescriber not specified');
+      return '<div style="display:flex;align-items:flex-start;gap:10px;padding:10px 12px;border:1px solid var(--border);border-radius:9px;margin-bottom:8px;background:#fff;">'
+        +'<i class="bi bi-capsule" style="color:var(--brand);font-size:16px;margin-top:2px;"></i>'
+        +'<div style="flex:1;min-width:0;"><strong style="font-size:13px;">'+medEscape(m.medication_name||'Medication')+'</strong>'
+        +'<div style="font-size:11.5px;color:var(--tx3);margin-top:2px;">'+medEscape(details||'Dosage/frequency not specified')+'</div>'
+        +(period?'<div style="font-size:11.5px;color:var(--tx3);margin-top:2px;">'+medEscape(period)+'</div>':'')
+        +'<div style="font-size:11.5px;color:var(--tx3);margin-top:2px;">'+medEscape(prescriber)+'</div>'
+        +(m.notes?'<div style="font-size:11.5px;color:var(--tx2);margin-top:4px;">'+medEscape(m.notes)+'</div>':'')
+        +'</div><span style="padding:3px 9px;border-radius:99px;font-size:10.5px;font-weight:600;background:'+stCol+'1a;color:'+stCol+';">'+st+'</span>'
+        +(canEdit?'<button class="btn btn-ghost" style="padding:5px 9px;" onclick="editDoctorMedication('+Number(m.id)+')" title="Edit medication"><i class="bi bi-pencil"></i></button>':'')
+      +'</div>';
+    }).join('');
+  } else {
+    medicationHistoryHTML='<div style="padding:14px;text-align:center;color:var(--tx3);font-size:12.5px;border:1px dashed var(--border2);border-radius:9px;">No structured medication history recorded</div>';
+  }
+  medicationHistoryHTML='<div style="display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:9px;">'
+    +'<span style="font-size:12px;color:var(--tx3);">Only you can update medications you prescribed.</span>'
+    +'<button class="btn btn-primary" style="padding:7px 12px;font-size:12px;" onclick="openDoctorMedicationForm()"><i class="bi bi-plus-lg"></i> Suggest Medication</button>'
+    +'</div>'+medicationHistoryHTML;
 
   return ''
     // ── Header ──
@@ -981,8 +1109,12 @@ function buildPatientModalHTML(merged, pat, bg, ini, pastAppts, appt){
         +'<div style="font-size:10.5px;font-weight:700;text-transform:uppercase;letter-spacing:.6px;color:var(--tx3);margin-bottom:7px;">Health Conditions</div>'
         +(conditions.length?conditions.map(function(c){return '<span class="htag ht-a">'+c+'</span>';}).join(''):'<span class="htag ht-x">None recorded</span>')
       +'</div>'
+      +'<div style="margin-bottom:13px;">'
+        +'<div style="font-size:10.5px;font-weight:700;text-transform:uppercase;letter-spacing:.6px;color:var(--tx3);margin-bottom:7px;">Doctor-managed Medication History</div>'
+        +medicationHistoryHTML
+      +'</div>'
       +'<div class="p2col">'
-        +pi('Medications',meds)
+        +pi('Patient-Reported Medications',meds)
         +pi('Past Surgeries',surgeries)
         +pi('Family History',familyHist)
         +pi('Lifestyle',lifestyle)
@@ -1004,7 +1136,70 @@ function switchPatTab(tabId){
   var content=document.getElementById('tc-'+tabId);if(content) content.classList.add('active');
 }
 
-function closePatModal(){document.getElementById('patModal').classList.remove('show');}
+var CURRENT_EDITING_MEDICATION_ID=null;
+
+function openDoctorMedicationForm(medication){
+  if(!CURRENT_MEDICATION_APPOINTMENT_ID){
+    showToast('Open a patient from one of your appointments first.','warn');
+    return;
+  }
+  CURRENT_EDITING_MEDICATION_ID=medication&&medication.id?Number(medication.id):null;
+  set('doctorMedicationTitle',CURRENT_EDITING_MEDICATION_ID?'Edit Medication':'Suggest Medication');
+  document.getElementById('doctorMedName').value=medication?medication.medication_name||'':'';
+  document.getElementById('doctorMedDosage').value=medication?medication.dosage||'':'';
+  document.getElementById('doctorMedFrequency').value=medication?medication.frequency||'':'';
+  document.getElementById('doctorMedRoute').value=medication?medication.route||'':'';
+  document.getElementById('doctorMedStatus').value=medication?medication.status||'active':'active';
+  document.getElementById('doctorMedStart').value=medication?medication.start_date||'':'';
+  document.getElementById('doctorMedEnd').value=medication?medication.end_date||'':'';
+  document.getElementById('doctorMedNotes').value=medication?medication.notes||'':'';
+  document.getElementById('doctorMedicationModal').classList.add('show');
+}
+
+function editDoctorMedication(id){
+  var medication=CURRENT_MEDICATIONS.find(function(item){return Number(item.id)===Number(id);});
+  if(medication) openDoctorMedicationForm(medication);
+}
+
+function closeDoctorMedicationForm(){
+  document.getElementById('doctorMedicationModal').classList.remove('show');
+  CURRENT_EDITING_MEDICATION_ID=null;
+}
+
+document.getElementById('doctorMedicationModal').addEventListener('click',function(e){
+  if(e.target===this) closeDoctorMedicationForm();
+});
+
+async function saveDoctorMedication(){
+  var payload={
+    medication_name:document.getElementById('doctorMedName').value.trim(),
+    dosage:document.getElementById('doctorMedDosage').value.trim(),
+    frequency:document.getElementById('doctorMedFrequency').value.trim(),
+    route:document.getElementById('doctorMedRoute').value.trim(),
+    status:document.getElementById('doctorMedStatus').value,
+    start_date:document.getElementById('doctorMedStart').value,
+    end_date:document.getElementById('doctorMedEnd').value,
+    notes:document.getElementById('doctorMedNotes').value.trim()
+  };
+  if(!payload.medication_name){showToast('Medication name is required.','warn');return;}
+  if(payload.start_date&&payload.end_date&&payload.end_date<payload.start_date){
+    showToast('End date cannot be before start date.','warn');
+    return;
+  }
+  var editing=Boolean(CURRENT_EDITING_MEDICATION_ID);
+  try{
+    var result=await mediconnectSaveMedication(payload,CURRENT_EDITING_MEDICATION_ID,CURRENT_MEDICATION_APPOINTMENT_ID);
+    if(result.status!=='success') throw new Error(result.message||'Unable to save medication.');
+    closeDoctorMedicationForm();
+    await openPatientModal(CURRENT_PATIENT_APPT);
+    switchPatTab('tab-health');
+    showToast(editing?'Medication updated.':'Medication suggested.');
+  }catch(error){
+    showToast(error.message||'Unable to save medication.','err');
+  }
+}
+
+function closePatModal(){PATIENT_MODAL_REQUEST++;document.getElementById('patModal').classList.remove('show');}
 document.getElementById('patModal').addEventListener('click',function(e){if(e.target===this) closePatModal();});
 
 // ══════════ REPORTS ══════════
@@ -1043,7 +1238,7 @@ function buildReport(){
   buildBarChart(filtered,fromDate,toDate);
 
   
-  var statMap={confirmed:0,completed:0,pending:0,cancelled:0};
+  var statMap={confirmed:0,completed:0,pending:0,rejected:0,cancelled:0};
   filtered.forEach(function(a){var s=(a.status||'pending').toLowerCase();if(statMap[s]!==undefined) statMap[s]++;});
   buildDonut(statMap,total);
 
@@ -1113,6 +1308,7 @@ function buildDonut(statMap,total){
     {label:'Completed',val:statMap.completed,color:'#0891B2'},
     {label:'Confirmed',val:statMap.confirmed,color:'#10B981'},
     {label:'Pending',val:statMap.pending,color:'#F97316'},
+    {label:'Rejected',val:statMap.rejected,color:'#DC2626'},
     {label:'Cancelled',val:statMap.cancelled,color:'#DC2626'}
   ].filter(function(e){return e.val>0;});
 
@@ -1145,7 +1341,7 @@ function renderRepTable(rows){
   if(!rows.length){tbody.innerHTML='<tr><td colspan="7" style="text-align:center;padding:30px;color:var(--tx3);">No appointments in this period</td></tr>';return;}
   tbody.innerHTML=rows.map(function(a,i){
     var st=(a.status||'pending').toLowerCase();
-    var stCol=st==='completed'?'var(--sky)':st==='confirmed'?'var(--mint)':st==='cancelled'?'var(--danger)':'var(--amber)';
+    var stCol=st==='completed'?'var(--sky)':st==='confirmed'?'var(--mint)':(st==='cancelled'||st==='rejected')?'var(--danger)':'var(--amber)';
     return '<tr>'
       +'<td style="color:var(--tx3);font-weight:600;">'+(i+1)+'</td>'
       +'<td><div style="display:flex;align-items:center;gap:8px;"><div style="width:30px;height:30px;border-radius:8px;background:'+avaBgs[i%avaBgs.length]+';display:flex;align-items:center;justify-content:center;color:#fff;font-size:12px;font-weight:700;flex-shrink:0;">'+(a.patient_name||'?').charAt(0)+'</div><strong>'+(a.patient_name||'—')+'</strong></div></td>'
@@ -1170,7 +1366,7 @@ function exportCSV(){
   var csv=[header,...rows].map(function(r){return r.map(function(v){return '"'+String(v).replace(/"/g,'""')+'"';}).join(',');}).join('\n');
   var blob=new Blob([csv],{type:'text/csv'});
   var url=URL.createObjectURL(blob);
-  var a=document.createElement('a');a.href=url;a.download='carevo-report-'+new Date().toISOString().split('T')[0]+'.csv';a.click();URL.revokeObjectURL(url);
+  var a=document.createElement('a');a.href=url;a.download='mediconnect-report-'+new Date().toISOString().split('T')[0]+'.csv';a.click();URL.revokeObjectURL(url);
   showToast('Report exported as CSV');
 }
 
@@ -1198,37 +1394,40 @@ function toggleSet(id){var card=document.getElementById(id);document.querySelect
 function savePwd(){var a=document.getElementById('curPwd').value;var b=document.getElementById('newPwd').value;var c=document.getElementById('conPwd').value;if(!a||!b||!c){showToast('Please fill all password fields','err');return;}if(b!==c){showToast('Passwords do not match','err');return;}if(b.length<8){showToast('Min 8 characters required','err');return;}showToast('Password updated successfully');['curPwd','newPwd','conPwd'].forEach(function(id){document.getElementById(id).value='';});}
 
 async function saveAll(){
-  var user=JSON.parse(sessionStorage.getItem('carevoUser')||'{}');
+  var user=JSON.parse(sessionStorage.getItem('mediconnectUser')||'{}');
   var feeInput=document.getElementById('setFee').value.trim();
   var payload={user_id:user.user_id,name:document.getElementById('setName').value.trim(),email:document.getElementById('setEmail').value.trim(),phone:document.getElementById('setPhone').value.trim(),license_number:document.getElementById('setLicense').value.trim(),consultation_fee:feeInput,languages:document.getElementById('setLangs').value.trim(),hospital:document.getElementById('setHosp').value.trim(),hospLoc:document.getElementById('setHospLoc').value.trim(),clinic:document.getElementById('setClinic').value.trim(),clinicLoc:document.getElementById('setClinicLoc').value.trim()};
   if(!payload.name){showToast('Name cannot be empty','err');return;}
-  try{var res=await fetch('http://localhost/carevoBackend/api/doctor/update-profile.php',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(payload)});var data=await res.json();if(data.status==='success'){showToast('Settings saved successfully');}else{showToast(data.message||'Save failed — updating locally','warn');}}catch(e){showToast('Saved locally (no update endpoint yet)','warn');}
-  var updated=Object.assign({},CURRENT_DOC,payload);populate(updated);sessionStorage.setItem('carevoDoctor',JSON.stringify(updated));
+  try{var res=await mediconnectFetch(`${window.MEDICONNECT_API_BASE}/doctor/update-profile.php`,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(payload)});var data=await res.json();if(data.status==='success'){showToast('Settings saved successfully');}else{showToast(data.message||'Save failed — updating locally','warn');}}catch(e){showToast('Saved locally (no update endpoint yet)','warn');}
+  var updated=Object.assign({},CURRENT_DOC,payload);populate(updated);sessionStorage.setItem('mediconnectDoctor',JSON.stringify(updated));
 }
 
 async function saveSlotLimits(){
   var maxDay=document.getElementById('setMaxDay').value;var maxHour=document.getElementById('setMaxHour').value;
   if(!maxDay||!maxHour){showToast('Please fill both fields','err');return;}
-  var user=JSON.parse(sessionStorage.getItem('carevoUser')||'{}');
-  try{var res=await fetch('http://localhost/carevoBackend/api/slots/save.php',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({doctor_id:user.user_id,max_per_day:parseInt(maxDay),max_per_hour:parseInt(maxHour)})});var data=await res.json();if(data.status==='success'){showToast('Slot settings saved');loadSlotStatus(user.user_id);}else showToast(data.message||'Save failed','err');}catch(e){showToast('Network error','err');}
+  var user=JSON.parse(sessionStorage.getItem('mediconnectUser')||'{}');
+  try{var res=await mediconnectFetch(`${window.MEDICONNECT_API_BASE}/slots/save.php`,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({doctor_id:user.user_id,max_per_day:parseInt(maxDay),max_per_slot:parseInt(maxHour)})});var data=await res.json();if(data.status==='success'){showToast('Slot settings saved');loadSlotStatus(user.user_id);}else showToast(data.message||'Save failed','err');}catch(e){showToast('Network error','err');}
 }
 
 async function loadSlotStatus(doctorId){
-  try{var today=new Date().toISOString().split('T')[0];var res=await fetch('http://localhost/carevoBackend/api/slots/check.php',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({doctor_id:doctorId,date:today,hour:new Date().getHours()})});var data=await res.json();if(data.status==='success'){var remaining=data.daily_max-data.daily_used;document.getElementById('totalAppts').textContent=data.daily_used+'/'+data.daily_max;var md=document.getElementById('setMaxDay');var mh=document.getElementById('setMaxHour');if(md&&!md.value) md.value=data.daily_max;if(mh&&!mh.value) mh.value=data.hourly_max;if(remaining<=3) showToast('Only '+remaining+' slots left today!','warn');}}catch(e){console.error('Slot status error:',e);}
+  try{var today=localScheduleDate(new Date());var res=await mediconnectFetch(`${window.MEDICONNECT_API_BASE}/slots/check.php`,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({doctor_id:doctorId,date:today,hour:new Date().getHours()})});var response=await res.json();if(response.status==='success'){var data=response.data||{};var remaining=Math.max(0,data.daily_max-data.daily_used);document.getElementById('totalAppts').textContent=data.daily_used+'/'+data.daily_max;var md=document.getElementById('setMaxDay');var mh=document.getElementById('setMaxHour');if(md&&!md.value) md.value=data.daily_max;if(mh&&!mh.value) mh.value=data.hourly_max;if(remaining<=3&&data.daily_max>0) showToast('Only '+remaining+' slots left today!','warn');}}catch(e){console.error('Slot status error:',e);}
 }
 
 function showToast(msg,type){var el=document.createElement('div');el.className='toast'+(type?' '+type:'');var icon=type==='err'?'x-circle':type==='warn'?'exclamation-triangle':'check-circle';el.innerHTML='<i class="bi bi-'+icon+'"></i><span>'+msg+'</span>';document.body.appendChild(el);setTimeout(function(){el.remove();},3000);}
 
-function doLogout(){if(confirm('Log out of CAREVO?')){sessionStorage.removeItem('carevoDoctor');sessionStorage.removeItem('carevoUser');window.location.href='login.html';}}
+function doLogout(){if(confirm('Log out of MediConnect?')){sessionStorage.removeItem('mediconnectDoctor');sessionStorage.removeItem('mediconnectUser');window.location.href='login.html';}}
 
 async function init(){
-  var user={};try{user=JSON.parse(sessionStorage.getItem('carevoUser')||'{}');}catch(e){}
+  var user={};try{user=JSON.parse(sessionStorage.getItem('mediconnectUser')||'{}');}catch(e){}
   if(!user.user_id){window.location.href='login.html';return;}
-  var cached={};try{cached=JSON.parse(sessionStorage.getItem('carevoDoctor')||'{}');}catch(e){}
+  var cached={};try{cached=JSON.parse(sessionStorage.getItem('mediconnectDoctor')||'{}');}catch(e){}
   if(cached.name||cached.spec) populate(Object.assign({email:user.email,name:user.name},cached));
-  try{var res=await carevoGetDoctorProfile(user.user_id);if(res.status==='success'&&res.data.doctor){var doc=res.data.doctor;populate(Object.assign({},cached,doc,{name:doc.name||cached.name}));}}catch(e){console.error('Profile load error:',e);}
+  try{var res=await mediconnectGetDoctorProfile(user.user_id);if(res.status==='success'&&res.data.doctor){var doc=res.data.doctor;populate(Object.assign({},cached,doc,{name:doc.name||cached.name}));}}catch(e){console.error('Profile load error:',e);}
   try{await loadAppointments(user.user_id);}catch(e){console.error('Appointments load error:',e);renderAppointments([]);}
+  document.getElementById('doctorScheduleDate').value=localScheduleDate(new Date());
+  try{await loadOwnSchedule();}catch(e){console.error('Schedule load error:',e);}
   try{await loadSlotStatus(user.user_id);}catch(e){console.error('Slot status error:',e);}
+  setInterval(function(){loadAppointments(user.user_id);loadOwnSchedule();},60000);
 }
 init();
 </script>

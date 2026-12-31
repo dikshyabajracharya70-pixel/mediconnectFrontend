@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Doctor Registration - CAREVO</title>
+<title>Doctor Registration - MediConnect</title>
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.css">
 <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 <style>
@@ -120,13 +120,14 @@ body{font-family:'Poppins',sans-serif;min-height:100vh;}
   .ritem.full{grid-column:span 1;}
 }
 </style>
+<link rel="stylesheet" href="mediconnect-theme.css">
 </head>
 <body>
 <div class="page">
   <div class="wrap">
 
     <div class="brand">
-      <h1>CARE<span>VO</span></h1>
+      <h1>Medi<span>Connect</span></h1>
       <p>Complete your doctor profile to join the network</p>
       <div><span class="doc-badge"><i class="bi bi-patch-check-fill"></i> Doctor Registration</span></div>
     </div>
@@ -499,7 +500,7 @@ function submitForm(){
     fee:v('ffee'), duration:v('fduration'), langs:v('flangs'),
     availDays:gc('availDays'), bio:v('fbio')
   };
-  sessionStorage.setItem('carevoDoctor', JSON.stringify(d));
+  sessionStorage.setItem('mediconnectDoctor', JSON.stringify(d));
   window.location.href='docdashboard.html';
 }
 </script>
